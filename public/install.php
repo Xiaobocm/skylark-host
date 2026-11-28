@@ -1,0 +1,289 @@
+<?php
+declare(strict_types=1);
+
+use App\Core\Csrf;
+use App\Core\Database;
+use App\Core\Env;
+use App\Core\Settings;
+use App\Core\App;
+
+define('BASE_PATH', dirname(__DIR__));
+
+require BASE_PATH . '/app/bootstrap.php';
+
+if (\App\Core\App::isInstalled()) {
+    header('Location: ' . url('/'));
+    exit;
+}
+
+$step = (int) ($_GET['step'] ?? 1);
+$errors = [];
+$checks = [];
+
+function req(string $key, mixed $default = ''): mixed
+{
+    return $_POST[$key] ?? $_GET[$key] ?? $default;
+}
+
+function run_checks(): array
+{
+    $items = [
+        ['PHP 版本 >= 8.1', version_compare(PHP_VERSION, '8.1.0', '>='), PHP_VERSION],
+        ['PDO 扩展', extension_loaded('pdo'), ''],
+        ['mbstring 扩展', extension_loaded('mbstring'), ''],
+        ['openssl 扩展', extension_loaded('openssl'), ''],
+        ['curl 扩展', extension_loaded('curl'), ''],
+        ['storage 目录可写', is_writable(BASE_PATH . '/storage'), BASE_PATH . '/storage'],
+        ['public/.htaccess 存在', is_file(BASE_PATH . '/public/.htaccess'), ''],
+    ];
+    return array_map(static fn ($i) => ['label' => $i[0], 'ok' => $i[1], 'value' => $i[2]], $items);
+}
+
+$success = null;
+$installed = false;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    Csrf::verify() || $errors[] = '表单令牌已失效，请刷新页面重试。';
+
+    $driver = $_POST['driver'] === 'sqlite' ? 'sqlite' : 'mysql';
+    if ($driver === 'mysql') {
+        foreach (['db_host' => '数据库地址', 'db_port' => '数据库端口', 'db_database' => '数据库名', 'db_username' => '数据库用户名'] as $key => $label) {
+            if (trim((string) ($_POST[$key] ?? '')) === '') {
+                $errors[] = $label . '不能为空';
+            }
+        }
+    }
+    if (trim((string) ($_POST['admin_username'] ?? '')) === '') {
+        $errors[] = '管理员账号不能为空';
+    }
+    if (strlen((string) ($_POST['admin_password'] ?? '')) < 6) {
+        $errors[] = '管理员密码至少 6 位';
+    }
+    if ((string) ($_POST['admin_password']) !== (string) ($_POST['admin_password_confirmation'])) {
+        $errors[] = '两次输入的管理员密码不一致';
+    }
+
+    if ($errors === []) {
+        $database = BASE_PATH . '/storage/data.sqlite';
+        try {
+            if ($driver === 'sqlite') {
+                if (!is_dir(dirname($database))) {
+                    mkdir(dirname($database), 0775, true);
+                }
+                Database::connect(['driver' => 'sqlite', 'database' => $database]);
+            } else {
+                Database::connect([
+                    'driver' => 'mysql',
+                    'host' => trim((string) $_POST['db_host']),
+                    'port' => (int) $_POST['db_port'],
+                    'database' => trim((string) $_POST['db_database']),
+                    'username' => trim((string) $_POST['db_username']),
+                    'password' => (string) $_POST['db_password'],
+                ]);
+            }
+
+            $schemaFile = BASE_PATH . '/database/schema.' . ($driver === 'sqlite' ? 'sqlite' : 'mysql') . '.sql';
+            $sql = (string) file_get_contents($schemaFile);
+            if ($driver === 'mysql') {
+                foreach (array_filter(array_map('trim', explode(';', $sql))) as $statement) {
+                    if ($statement !== '') {
+                        Database::run($statement);
+                    }
+                }
+            } else {
+                foreach (preg_split('/;[\r\n]+/', $sql) as $statement) {
+                    $statement = trim($statement);
+                    $statement = preg_replace('/^--[^\r\n]*[\r\n]+/m', '', $statement);
+                    $statement = trim($statement);
+                    if ($statement === '' || str_starts_with(strtoupper($statement), 'PRAGMA')) {
+                        continue;
+                    }
+                    Database::run($statement);
+                }
+            }
+
+            if (Database::value('SELECT COUNT(*) FROM `sky_admins`') === 0) {
+                Database::insert('sky_admins', [
+                    'username' => trim((string) $_POST['admin_username']),
+                    'password_hash' => password_hash((string) $_POST['admin_password'], PASSWORD_DEFAULT),
+                    'name' => '超级管理员',
+                    'email' => trim((string) ($_POST['admin_email'] ?? '')),
+                    'status' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            $envValues = [
+                'APP_NAME' => trim((string) ($_POST['site_name'] ?? 'Skyline Host')),
+                'APP_ENV' => 'production',
+                'APP_DEBUG' => 'false',
+                'APP_KEY' => \App\Core\Crypto::generateKey(),
+                'APP_TIMEZONE' => 'Asia/Shanghai',
+                'DB_DRIVER' => $driver,
+                'DB_HOST' => trim((string) ($_POST['db_host'] ?? '127.0.0.1')),
+                'DB_PORT' => (string) ($_POST['db_port'] ?? '3306'),
+                'DB_DATABASE' => $driver === 'sqlite' ? $database : trim((string) $_POST['db_database']),
+                'DB_USERNAME' => trim((string) ($_POST['db_username'] ?? '')),
+                'DB_PASSWORD' => (string) ($_POST['db_password'] ?? ''),
+                'SESSION_NAME' => 'skyline_session',
+                'SESSION_LIFETIME' => '7200',
+            ];
+            $envContent = '';
+            foreach ($envValues as $key => $value) {
+                $envContent .= $key . "='" . str_replace("'", '', $value) . "'\n";
+            }
+            file_put_contents(BASE_PATH . '/.env', $envContent, LOCK_EX);
+            Env::set($envValues);
+            Settings::set('site_name', $envValues['APP_NAME']);
+
+            @file_put_contents(BASE_PATH . '/storage/installed.lock', date('Y-m-d H:i:s'));
+            $installed = true;
+        } catch (Throwable $e) {
+            $errors[] = '安装失败：' . $e->getMessage();
+        }
+    }
+}
+
+$checks = run_checks();
+$allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($checks);
+?>
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>安装向导 · Skyline Host</title>
+    <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
+    <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
+</head>
+<body class="auth-body">
+    <div class="auth-shell" style="max-width: 1120px; min-height: 640px;">
+        <div class="auth-brand">
+            <div class="flex items-center gap-12">
+                <span class="brand-mark"><?= icon('layers', 24) ?></span>
+                <span>
+                    <span class="auth-brand-name" style="display:block;">Skyline Host</span>
+                    <span class="auth-brand-sub">Installation</span>
+                </span>
+            </div>
+            <div class="auth-headline" style="font-size:26px;">五分钟<br><span>完成系统安装</span></div>
+            <p class="auth-lead">检测运行环境 → 连接数据库 → 创建管理员 → 完成安装。全程无需命令行。</p>
+            <div class="auth-features" style="margin-top:26px;">
+                <div class="auth-feature"><span class="auth-feature-icon"><?= icon('check-circle', 15) ?></span><span>支持 MySQL 与 SQLite，自动建表</span></div>
+                <div class="auth-feature"><span class="auth-feature-icon"><?= icon('check-circle', 15) ?></span><span>自动生成加密密钥与配置文件</span></div>
+                <div class="auth-feature"><span class="auth-feature-icon"><?= icon('check-circle', 15) ?></span><span>PHP 8.1+，无需 Composer 依赖</span></div>
+            </div>
+            <div class="auth-legal">Skyline Host v<?= e(App::VERSION) ?> · 现代化宝塔虚拟主机系统</div>
+        </div>
+
+        <div class="auth-panel">
+            <div class="auth-panel-inner" style="max-width: 420px;">
+                <div class="flex items-center gap-12" style="margin-bottom: 22px;">
+                    <span class="stat-icon" style="width:42px;height:42px;"><?= icon('download', 20) ?></span>
+                    <div><div style="font-weight:700; font-size:17px;">安装向导</div><div class="text-xs muted">按照提示完成部署</div></div>
+                </div>
+
+                <?php if ($installed): ?>
+                    <div class="alert alert-success"><?= icon('check-circle', 15) ?><span>安装完成！系统已就绪。</span></div>
+                    <div class="detail-list" style="grid-template-columns:1fr; margin-bottom:18px;">
+                        <div class="detail-item"><div class="label-text">管理后台</div><div class="value mono" style="font-size:12px;"><?= e(app_url()) ?>/login?role=admin</div></div>
+                        <div class="detail-item" style="border-bottom:0;"><div class="label-text">客户面板</div><div class="value mono" style="font-size:12px;"><?= e(app_url()) ?>/login?role=client</div></div>
+                    </div>
+                    <a class="btn btn-primary btn-block btn-lg" href="<?= url('/login?role=admin') ?>">进入管理后台</a>
+                    <div class="alert alert-warning" style="margin-top:16px; margin-bottom:0;">
+                        <?= icon('alert', 15) ?>
+                        <span>请手动删除 <code>public/install.php</code> 或确保 <code>storage/installed.lock</code> 不可访问，再开始正式使用。</span>
+                    </div>
+                <?php else: ?>
+                    <?php if ($errors !== []): ?>
+                        <div class="alert alert-danger"><?= icon('alert', 15) ?><span><?= e(implode('；', $errors)) ?></span></div>
+                    <?php endif; ?>
+
+                    <div class="section-title">环境检测</div>
+                    <div class="panel" style="margin-bottom: 18px;">
+                        <div class="panel-body" style="padding: 14px 16px;">
+                            <?php foreach ($checks as $check): ?>
+                                <div class="flex items-center justify-between" style="padding:5px 0; font-size:12.5px;">
+                                    <span class="ink-2"><?= e($check['label']) ?></span>
+                                    <span class="badge <?= $check['ok'] ? 'badge-success' : 'badge-danger' ?>"><?= $check['ok'] ? e($check['value'] ?: '通过') : '不通过' ?></span>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <?php if (!$allOk): ?>
+                        <div class="alert alert-warning"><?= icon('alert', 15) ?><span>部分环境检测未通过，请修复后再继续安装。</span></div>
+                    <?php endif; ?>
+
+                    <form method="post" action="<?= url('/install.php') ?>">
+                        <?= csrf_field() ?>
+                        <div class="section-title">数据库连接</div>
+                        <div class="form-field" style="margin-bottom:12px;">
+                            <label class="label">数据库类型</label>
+                            <div class="flex gap-12">
+                                <label class="check"><input type="radio" name="driver" value="mysql" checked> <span>MySQL（生产推荐）</span></label>
+                                <label class="check"><input type="radio" name="driver" value="sqlite"> <span>SQLite（体验用）</span></label>
+                            </div>
+                        </div>
+                        <div class="form-grid" style="grid-template-columns:1fr 100px;">
+                            <div class="form-field">
+                                <label class="label" for="db_host">数据库地址</label>
+                                <input class="input" type="text" id="db_host" name="db_host" value="127.0.0.1">
+                            </div>
+                            <div class="form-field">
+                                <label class="label" for="db_port">端口</label>
+                                <input class="input" type="number" id="db_port" name="db_port" value="3306">
+                            </div>
+                            <div class="form-field">
+                                <label class="label" for="db_database">数据库名</label>
+                                <input class="input" type="text" id="db_database" name="db_database" value="skyline_host" placeholder="需提前创建">
+                            </div>
+                            <div class="form-field">
+                                <label class="label" for="db_username">用户名</label>
+                                <input class="input" type="text" id="db_username" name="db_username" value="root">
+                            </div>
+                            <div class="form-field full">
+                                <label class="label" for="db_password">密码</label>
+                                <input class="input" type="password" id="db_password" name="db_password">
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+                        <div class="section-title">站点信息</div>
+                        <div class="form-field" style="margin-bottom:12px;">
+                            <label class="label" for="site_name">站点名称</label>
+                            <input class="input" type="text" id="site_name" name="site_name" value="Skyline Host">
+                        </div>
+
+                        <div class="section-title">管理员账号</div>
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label class="label" for="admin_username">账号</label>
+                                <input class="input" type="text" id="admin_username" name="admin_username" value="admin" required>
+                            </div>
+                            <div class="form-field">
+                                <label class="label" for="admin_email">邮箱</label>
+                                <input class="input" type="email" id="admin_email" name="admin_email">
+                            </div>
+                            <div class="form-field">
+                                <label class="label" for="admin_password">密码</label>
+                                <input class="input" type="password" id="admin_password" name="admin_password" minlength="6" required>
+                            </div>
+                            <div class="form-field">
+                                <label class="label" for="admin_password_confirmation">确认密码</label>
+                                <input class="input" type="password" id="admin_password_confirmation" name="admin_password_confirmation" minlength="6" required>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-block btn-lg" type="submit" style="margin-top:20px;" <?= $allOk ? '' : 'disabled' ?>><?= icon('check', 17) ?> 开始安装</button>
+                    </form>
+                    <div class="auth-footer">安装完成后此文件建议删除 · 数据库结构将自动创建</div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+    <script src="<?= asset('js/app.js') ?>"></script>
+</body>
+</html>

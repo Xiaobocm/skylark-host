@@ -1,0 +1,108 @@
+<?php
+/** 中文（简体）语言包 */
+
+return [
+    // 品牌 / 版本
+    'brand.name' => '霄鸾 SkyLark',
+    'brand.sub' => 'HOST CONTROL',
+    'brand.client.sub' => 'CLIENT AREA',
+    'brand.tagline' => '把宝塔面板变成可售卖的云',
+    'brand.edition.open' => '开源版',
+    'brand.sponsor.project' => '本项目为 SinoFlare 扶持项目',
+    'brand.upgrade' => '当前版本 :version（开源版，完全免费）。更新请前往仓库；若需要 Max 版本请联系 support@sinoflare.com',
+    'brand.update.check' => '当前版本 :version · 更新请前往 GitHub 仓库',
+
+    // 通用
+    'common.login' => '登录',
+    'common.logout' => '退出登录',
+    'common.cancel' => '取消',
+    'common.confirm' => '确认',
+    'common.save' => '保存',
+    'common.submit' => '提交',
+    'common.search' => '搜索',
+    'common.create' => '创建',
+    'common.edit' => '编辑',
+    'common.delete' => '删除',
+    'common.actions' => '操作',
+    'common.status' => '状态',
+    'common.close' => '关闭',
+    'common.refresh' => '刷新',
+    'common.copy' => '复制',
+    'common.copied' => '已复制到剪贴板',
+    'common.loading' => '处理中…',
+    'common.back' => '返回',
+    'common.all' => '全部',
+    'common.none' => '—',
+    'common.yes' => '是',
+    'common.no' => '否',
+    'common.enabled' => '已启用',
+    'common.disabled' => '已停用',
+
+    // 登录页
+    'auth.panel.client' => '客户面板',
+    'auth.panel.admin' => '管理后台',
+    'auth.client.title' => '登录客户面板',
+    'auth.client.sub' => '输入开通主机时设置的主机账号',
+    'auth.admin.title' => '登录管理后台',
+    'auth.admin.sub' => '输入管理员账号与密码',
+    'auth.username' => '账号',
+    'auth.password' => '密码',
+    'auth.username.client.ph' => '主机账号',
+    'auth.username.admin.ph' => '管理员账号',
+    'auth.password.ph' => '登录密码',
+    'auth.show_password' => '显示密码',
+    'auth.login.client' => '登录客户面板',
+    'auth.login.admin' => '登录管理后台',
+    'auth.secure' => '安全登录入口',
+    'auth.captcha' => '安全验证',
+    'user.current_host' => '当前主机',
+    'user.current_plan' => '当前套餐',
+    'user.group.plan' => '当前套餐',
+    'auth.contact' => '遇到问题？联系服务商：:contact',
+
+    // 登录页特性
+    'auth.feature.servers' => '多宝塔节点统一纳管，支持 Linux / Windows',
+    'auth.feature.api' => '完整兼容魔方财务、ProKVM 的 MNBT 对接接口',
+    'auth.feature.monitor' => '空间、数据库与流量实时监控，超限自动处理',
+    'auth.feature.panel' => '清爽现代的客户面板，文件 / 数据库 / SSL 一站管理',
+
+    // 语言
+    'lang.label' => '语言',
+    'lang.zh' => '中文（简体）',
+    'lang.en' => 'English',
+
+    // 侧栏
+    'nav.group.workspace' => '工作台',
+    'nav.group.business' => '业务',
+    'nav.group.infra' => '基础设施',
+    'nav.group.system' => '系统',
+    'nav.group.overview' => '概览',
+    'nav.group.site' => '站点管理',
+    'nav.group.resource' => '资源管理',
+    'nav.group.misc' => '其他',
+    'nav.dashboard' => '仪表盘',
+    'nav.hostings' => '主机管理',
+    'nav.clients' => '客户管理',
+    'nav.plans' => '套餐管理',
+    'nav.servers' => '宝塔节点',
+    'nav.monitor' => '监控与任务',
+    'nav.integration' => '对接文档',
+    'nav.logs' => '操作日志',
+    'nav.settings' => '系统设置',
+    'nav.user.overview' => '控制台',
+    'nav.site' => '网站设置',
+    'nav.domains' => '域名管理',
+    'nav.ssl' => 'SSL 证书',
+    'nav.files' => '文件管理',
+    'nav.database' => '数据库',
+    'nav.ftp' => 'FTP 账户',
+    'nav.user.logs' => '访问日志',
+    'nav.account' => '账户设置',
+
+    // 角色
+    'role.admin' => '超级管理员',
+    'role.client' => '客户账号',
+
+    // 底部
+    'footer.project' => ':name · :edition · 免费开源',
+];

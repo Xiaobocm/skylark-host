@@ -64,6 +64,8 @@ if ($mode === 'admin') {
             <a class="btn btn-primary btn-sm" href="<?= url('/admin/hostings/create') ?>"><?= icon('plus', 15) ?> 开通主机</a>
         <?php endif; ?>
 
+        <?php \App\Core\View::partial('partials/lang-switch'); ?>
+
         <button type="button" class="icon-btn" data-theme-toggle aria-label="切换主题">
             <span class="theme-icon theme-icon-moon"><?= icon('moon', 19) ?></span>
             <span class="theme-icon theme-icon-sun"><?= icon('sun', 19) ?></span>

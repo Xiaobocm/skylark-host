@@ -2,95 +2,102 @@
 $role = $role ?? 'client';
 $captcha = $captcha ?? null;
 $isAdmin = $role === 'admin';
+$contact = setting('support_contact', '');
 ?>
 <div class="auth-body">
     <div class="auth-shell">
         <div class="auth-brand">
-            <div class="flex items-center gap-12">
-                <span class="brand-mark"><?= icon('layers', 24) ?></span>
-                <span>
-                    <span class="auth-brand-name" style="display:block;"><?= e(setting('site_name', 'SkyLark')) ?></span>
-                    <span class="auth-brand-sub">Cloud Hosting Panel</span>
-                </span>
+            <div class="flex items-center justify-between gap-12">
+                <div class="flex items-center gap-12">
+                    <span class="brand-mark"><?= icon('layers', 24) ?></span>
+                    <span>
+                        <span class="auth-brand-name" style="display:block;"><?= e(setting('site_name', t('brand.name'))) ?></span>
+                        <span class="auth-brand-sub">CLOUD HOSTING PANEL</span>
+                    </span>
+                </div>
+                <?php \App\Core\View::partial('partials/lang-switch'); ?>
             </div>
 
             <div class="auth-headline">
-                让每一台宝塔面板<br><span>都成为可售卖的云</span>
+                <?= t('brand.tagline') ?>
             </div>
             <p class="auth-lead">
-                从节点接入、主机开通到资源监控，一套系统完成虚拟主机的全生命周期管理。
+                多宝塔节点统一纳管 · 主机全生命周期自动化 · 资源用量实时监控<br>
+                兼容魔方财务 / ProKVM 的 MNBT 对接接口
             </p>
 
             <div class="auth-features">
                 <div class="auth-feature">
                     <span class="auth-feature-icon"><?= icon('server', 15) ?></span>
-                    <span>多宝塔节点统一纳管，支持 Linux / Windows</span>
+                    <span><?= t('auth.feature.servers') ?></span>
                 </div>
                 <div class="auth-feature">
                     <span class="auth-feature-icon"><?= icon('key', 15) ?></span>
-                    <span>完整兼容魔方财务、ProKVM 的 MNBT 对接接口</span>
+                    <span><?= t('auth.feature.api') ?></span>
                 </div>
                 <div class="auth-feature">
                     <span class="auth-feature-icon"><?= icon('activity', 15) ?></span>
-                    <span>空间、数据库与流量实时监控，超限自动处理</span>
+                    <span><?= t('auth.feature.monitor') ?></span>
                 </div>
                 <div class="auth-feature">
                     <span class="auth-feature-icon"><?= icon('sparkles', 15) ?></span>
-                    <span>清爽现代的客户面板，文件 / 数据库 / SSL 一站管理</span>
+                    <span><?= t('auth.feature.panel') ?></span>
                 </div>
             </div>
 
             <div class="auth-legal">
-                <?= e(setting('footer_text', 'SkyLark Host')) ?> · v<?= e(\App\Core\App::VERSION) ?>
+                <div style="margin-bottom:6px;"><span class="badge badge-brand"><?= t('brand.edition.open') ?> v<?= e(\App\Core\App::VERSION) ?></span></div>
+                <?= t('brand.sponsor.project') ?><br>
+                <?= t('brand.upgrade', ['version' => \App\Core\App::VERSION]) ?><br>
+                <a href="https://github.com/Xiaobocm/skylark-host" target="_blank" rel="noopener">GitHub</a>
+                · <a href="https://ifdian.net/a/singapore" target="_blank" rel="noopener">赞助 / Sponsor</a>
             </div>
         </div>
 
         <div class="auth-panel">
             <div class="auth-panel-inner">
                 <div class="auth-tabs">
-                    <a class="auth-tab <?= !$isAdmin ? 'is-active' : '' ?>" href="<?= url('/login?role=client') ?>"><?= !$isAdmin ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px;"><path d="m5 12.5 4.5 4.5L19 6.5"/></svg>' : '' ?>客户面板</a>
-                    <a class="auth-tab <?= $isAdmin ? 'is-active' : '' ?>" href="<?= url('/login?role=admin') ?>"><?= $isAdmin ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px;"><path d="m5 12.5 4.5 4.5L19 6.5"/></svg>' : '' ?>管理后台</a>
+                    <a class="auth-tab <?= !$isAdmin ? 'is-active' : '' ?>" href="<?= url('/login?role=client') ?>"><?= !$isAdmin ? icon('check', 13) . ' ' : '' ?><?= t('auth.panel.client') ?></a>
+                    <a class="auth-tab <?= $isAdmin ? 'is-active' : '' ?>" href="<?= url('/login?role=admin') ?>"><?= $isAdmin ? icon('check', 13) . ' ' : '' ?><?= t('auth.panel.admin') ?></a>
                 </div>
 
-                <h1 class="auth-title"><?= $isAdmin ? '管理员登录' : '欢迎回来' ?></h1>
-                <p class="auth-sub">
-                    <?= $isAdmin ? '请使用管理员账号登录系统后台' : '登录后即可管理您的虚拟主机、域名与资源' ?>
-                </p>
+                <h1 class="auth-title"><?= $isAdmin ? t('auth.admin.title') : t('auth.client.title') ?></h1>
+                <p class="auth-sub"><?= $isAdmin ? t('auth.admin.sub') : t('auth.client.sub') ?></p>
 
                 <form class="auth-form" action="<?= url('/login') ?>" method="post">
                     <?= csrf_field() ?>
                     <input type="hidden" name="role" value="<?= e($role) ?>">
                     <div class="form-field">
-                        <label class="label" for="username"><?= $isAdmin ? '管理员账号' : '主机账号' ?></label>
+                        <label class="label" for="username"><?= t('auth.username') ?></label>
                         <div class="input-icon-wrap">
                             <?= icon('user', 16) ?>
-                            <input class="input" type="text" id="username" name="username" value="<?= e(old('username')) ?>" placeholder="<?= $isAdmin ? '请输入管理员账号' : '请输入开通时设置的主机账号' ?>" autocomplete="username" required autofocus>
+                            <input class="input" type="text" id="username" name="username" value="<?= e(old('username')) ?>" placeholder="<?= $isAdmin ? t('auth.username.admin.ph') : t('auth.username.client.ph') ?>" autocomplete="username" required autofocus>
                         </div>
                     </div>
                     <div class="form-field">
-                        <label class="label" for="password">登录密码</label>
+                        <label class="label" for="password"><?= t('auth.password') ?></label>
                         <div class="pw-wrap">
-                            <input class="input" type="password" id="password" name="password" placeholder="请输入登录密码" autocomplete="current-password" required>
-                            <button type="button" class="pw-toggle" data-toggle-password="#password" aria-label="显示密码"><?= icon('eye', 16) ?></button>
+                            <input class="input" type="password" id="password" name="password" placeholder="<?= t('auth.password.ph') ?>" autocomplete="current-password" required>
+                            <button type="button" class="pw-toggle" data-toggle-password="#password" aria-label="<?= t('auth.show_password') ?>"><?= icon('eye', 16) ?></button>
                         </div>
                     </div>
                     <?php if ($captcha !== null): ?>
                         <div class="form-field">
-                            <label class="label" for="captcha">安全验证</label>
+                            <label class="label" for="captcha"><?= t('auth.captcha') ?></label>
                             <div class="auth-captcha">
                                 <span class="captcha-box"><?= e($captcha) ?> = ?</span>
-                                <input class="input" type="number" id="captcha" name="captcha" placeholder="请输入答案" required>
+                                <input class="input" type="number" id="captcha" name="captcha" placeholder="=" required>
                             </div>
                         </div>
                     <?php endif; ?>
-                    <button type="submit" class="btn btn-primary btn-block btn-lg"><?= icon('logout', 17) ?> 登录<?= $isAdmin ? '管理后台' : '客户面板' ?></button>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg"><?= icon('logout', 17) ?> <?= $isAdmin ? t('auth.login.admin') : t('auth.login.client') ?></button>
                 </form>
 
                 <div class="auth-footer">
-                    <?php if (setting('support_contact')): ?>
-                        遇到问题？联系服务商：<?= e(setting('support_contact')) ?><br>
+                    <?php if ($contact): ?>
+                        <?= t('auth.contact', ['contact' => $contact]) ?><br>
                     <?php endif; ?>
-                    <?= e(setting('site_name', 'SkyLark')) ?> · 安全登录入口
+                    <?= e(setting('site_name', t('brand.name'))) ?> · <?= t('auth.secure') ?>
                 </div>
             </div>
         </div>

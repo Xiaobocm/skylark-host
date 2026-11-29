@@ -19,32 +19,32 @@ if ($hosting !== null) {
 }
 $navGroups = [
     [
-        'label' => '概览',
+        'label' => t('nav.group.overview'),
         'items' => [
-            ['key' => 'overview', 'label' => '控制台', 'icon' => 'home', 'url' => '/user'],
+            ['key' => 'overview', 'label' => t('nav.user.overview'), 'icon' => 'home', 'url' => '/user'],
         ],
     ],
     [
-        'label' => '站点管理',
+        'label' => t('nav.group.site'),
         'items' => [
-            ['key' => 'site', 'label' => '网站设置', 'icon' => 'sliders', 'url' => '/user/site'],
-            ['key' => 'domains', 'label' => '域名管理', 'icon' => 'globe', 'url' => '/user/domains'],
-            ['key' => 'ssl', 'label' => 'SSL 证书', 'icon' => 'shield', 'url' => '/user/ssl'],
+            ['key' => 'site', 'label' => t('nav.site'), 'icon' => 'sliders', 'url' => '/user/site'],
+            ['key' => 'domains', 'label' => t('nav.domains'), 'icon' => 'globe', 'url' => '/user/domains'],
+            ['key' => 'ssl', 'label' => t('nav.ssl'), 'icon' => 'shield', 'url' => '/user/ssl'],
         ],
     ],
     [
-        'label' => '资源管理',
+        'label' => t('nav.group.resource'),
         'items' => [
-            ['key' => 'files', 'label' => '文件管理', 'icon' => 'folder', 'url' => '/user/files'],
-            ['key' => 'database', 'label' => '数据库', 'icon' => 'database', 'url' => '/user/database'],
-            ['key' => 'ftp', 'label' => 'FTP 账户', 'icon' => 'cloud', 'url' => '/user/ftp'],
+            ['key' => 'files', 'label' => t('nav.files'), 'icon' => 'folder', 'url' => '/user/files'],
+            ['key' => 'database', 'label' => t('nav.database'), 'icon' => 'database', 'url' => '/user/database'],
+            ['key' => 'ftp', 'label' => t('nav.ftp'), 'icon' => 'cloud', 'url' => '/user/ftp'],
         ],
     ],
     [
-        'label' => '其他',
+        'label' => t('nav.group.misc'),
         'items' => [
-            ['key' => 'logs', 'label' => '访问日志', 'icon' => 'terminal', 'url' => '/user/logs'],
-            ['key' => 'account', 'label' => '账户设置', 'icon' => 'user', 'url' => '/user/account'],
+            ['key' => 'logs', 'label' => t('nav.user.logs'), 'icon' => 'terminal', 'url' => '/user/logs'],
+            ['key' => 'account', 'label' => t('nav.account'), 'icon' => 'user', 'url' => '/user/account'],
         ],
     ],
 ];
@@ -53,8 +53,8 @@ $navGroups = [
     <a class="sidebar-brand" href="<?= url('/user') ?>">
         <span class="brand-mark"><?= icon('layers', 22) ?></span>
         <span class="brand-text">
-            <span class="brand-name"><?= e(setting('site_name', 'SkyLark')) ?></span>
-            <span class="brand-sub">Client Area</span>
+            <span class="brand-name"><?= e(setting('site_name', t('brand.name'))) ?></span>
+            <span class="brand-sub"><?= t('brand.client.sub') ?></span>
         </span>
     </a>
 
@@ -106,7 +106,7 @@ $navGroups = [
             <span class="avatar"><?= e(initials($client['name'] ?: $client['username'])) ?></span>
             <span class="sidebar-user-meta">
                 <span class="sidebar-user-name"><?= e($client['name'] ?: $client['username']) ?></span>
-                <span class="sidebar-user-role">客户账号</span>
+                <span class="sidebar-user-role"><?= t('role.client') ?></span>
             </span>
             <span style="margin-left:auto; color: var(--sidebar-muted);"><?= icon('user', 15) ?></span>
         </a>

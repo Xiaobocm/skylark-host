@@ -10,12 +10,12 @@ $activeNav = $activeNav ?? '';
 $admin = auth_admin();
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="<?= e(setting('default_theme', 'light')) ?>">
+<html lang="<?= e(lang_locale()) ?>" data-theme="<?= e(setting('default_theme', 'light')) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title><?= e($pageTitle) ?><?= $pageTitle !== '' ? ' · ' : '' ?><?= e($siteName ?? setting('site_name', 'SkyLark')) ?> 管理后台</title>
+    <title><?= e($pageTitle) ?><?= $pageTitle !== '' ? ' · ' : '' ?><?= e($siteName ?? setting('site_name', t('brand.name'))) ?> · <?= t('auth.panel.admin') ?></title>
     <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
     <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
     <script>
@@ -33,7 +33,7 @@ $admin = auth_admin();
                 <div class="page-head-copy">
                     <?php if ($breadcrumbs !== [] && !is_string($breadcrumbs)): ?>
                         <div class="breadcrumbs">
-                            <a href="<?= url('/admin') ?>">后台</a>
+                            <a href="<?= url('/admin') ?>"><?= t('auth.panel.admin') ?></a>
                             <?php foreach ($breadcrumbs as $crumb): ?>
                                 <?= icon('chevron-right', 12) ?>
                                 <?php $crumbLabel = is_array($crumb) ? ($crumb['label'] ?? $crumb['name'] ?? '') : (string) $crumb; ?>
@@ -53,6 +53,7 @@ $admin = auth_admin();
                 <?php endif; ?>
             </div>
             <?= $content ?>
+            <?php \App\Core\View::partial('partials/edition-footer'); ?>
         </main>
     </div>
 </div>

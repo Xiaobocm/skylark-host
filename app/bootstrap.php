@@ -70,4 +70,5 @@ if (App::isInstalled()) {
 
 if (PHP_SAPI !== 'cli') {
     Session::start();
+    \App\Core\Lang::locale();
 }

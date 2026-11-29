@@ -191,7 +191,7 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>安装向导 · SkyLark Host</title>
+    <title>安装向导 · 霄鸾 SkyLark Host</title>
     <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
     <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
 </head>
@@ -201,18 +201,22 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
             <div class="flex items-center gap-12">
                 <span class="brand-mark"><?= icon('layers', 24) ?></span>
                 <span>
-                    <span class="auth-brand-name" style="display:block;">SkyLark Host</span>
-                    <span class="auth-brand-sub">Installation</span>
+                    <span class="auth-brand-name" style="display:block;">霄鸾 SkyLark</span>
+                    <span class="auth-brand-sub">INSTALLATION</span>
                 </span>
             </div>
-            <div class="auth-headline" style="font-size:26px;">五分钟<br><span>完成系统安装</span></div>
+            <div style="margin-bottom:14px;"><span class="badge badge-brand">开源版 v<?php echo e(App::VERSION); ?></span> <span class="badge badge-neutral">SinoFlare 扶持项目</span></div>
+<div class="auth-headline" style="font-size:26px;">五分钟<br><span>完成系统安装</span></div>
             <p class="auth-lead">检测运行环境 → 连接数据库 → 创建管理员 → 完成安装。全程无需命令行。</p>
             <div class="auth-features" style="margin-top:26px;">
                 <div class="auth-feature"><span class="auth-feature-icon"><?= icon('check-circle', 15) ?></span><span>支持 MySQL 与 SQLite，自动建表</span></div>
                 <div class="auth-feature"><span class="auth-feature-icon"><?= icon('check-circle', 15) ?></span><span>自动生成加密密钥与配置文件</span></div>
                 <div class="auth-feature"><span class="auth-feature-icon"><?= icon('check-circle', 15) ?></span><span>PHP 8.1+，无需 Composer 依赖</span></div>
             </div>
-            <div class="auth-legal">SkyLark Host v<?= e(App::VERSION) ?> · 现代化宝塔虚拟主机系统</div>
+            <div class="auth-legal">
+                    本版本为开源版，完全免费 · 当前版本 v<?= e(App::VERSION) ?> · 更新请前往 <a href="https://github.com/Xiaobocm/skylark-host" target="_blank" rel="noopener" style="color:#aab5ff;">GitHub 仓库</a><br>
+                    若需要 Max 版本请联系 <a href="mailto:support@sinoflare.com" style="color:#aab5ff;">support@sinoflare.com</a> · 本项目为 SinoFlare 扶持项目
+                </div>
         </div>
 
         <div class="auth-panel">
@@ -223,7 +227,7 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
                 </div>
 
                 <?php if ($installed): ?>
-                    <div class="alert alert-success"><?= icon('check-circle', 15) ?><span>安装完成！系统已就绪。</span></div>
+                    <div class="alert alert-success"><?= icon('check-circle', 15) ?><span>安装完成！系统已就绪（开源版 v<?= e(App::VERSION) ?>）。更新请前往 GitHub 仓库；Max 版本请联系 support@sinoflare.com。</span></div>
                     <div class="detail-list" style="grid-template-columns:1fr; margin-bottom:18px;">
                         <div class="detail-item"><div class="label-text">管理后台</div><div class="value mono" style="font-size:12px;"><?= e(app_url()) ?>/login?role=admin</div></div>
                         <div class="detail-item" style="border-bottom:0;"><div class="label-text">客户面板</div><div class="value mono" style="font-size:12px;"><?= e(app_url()) ?>/login?role=client</div></div>

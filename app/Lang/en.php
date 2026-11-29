@@ -1,0 +1,108 @@
+<?php
+/** English language pack */
+
+return [
+    // Brand / version
+    'brand.name' => 'SkyLark Host',
+    'brand.sub' => 'HOST CONTROL',
+    'brand.client.sub' => 'CLIENT AREA',
+    'brand.tagline' => 'Turn every BT Panel into sellable cloud hosting',
+    'brand.edition.open' => 'Open Source Edition',
+    'brand.sponsor.project' => 'A SinoFlare supported project',
+    'brand.upgrade' => 'Version :version (Open Source, completely free). Updates are available in the repository; for the Max edition contact support@sinoflare.com',
+    'brand.update.check' => 'Version :version · Check GitHub repo for updates',
+
+    // Common
+    'common.login' => 'Sign in',
+    'common.logout' => 'Sign out',
+    'common.cancel' => 'Cancel',
+    'common.confirm' => 'Confirm',
+    'common.save' => 'Save',
+    'common.submit' => 'Submit',
+    'common.search' => 'Search',
+    'common.create' => 'Create',
+    'common.edit' => 'Edit',
+    'common.delete' => 'Delete',
+    'common.actions' => 'Actions',
+    'common.status' => 'Status',
+    'common.close' => 'Close',
+    'common.refresh' => 'Refresh',
+    'common.copy' => 'Copy',
+    'common.copied' => 'Copied to clipboard',
+    'common.loading' => 'Working…',
+    'common.back' => 'Back',
+    'common.all' => 'All',
+    'common.none' => '—',
+    'common.yes' => 'Yes',
+    'common.no' => 'No',
+    'common.enabled' => 'Enabled',
+    'common.disabled' => 'Disabled',
+
+    // Auth
+    'auth.panel.client' => 'Client Area',
+    'auth.panel.admin' => 'Admin Panel',
+    'auth.client.title' => 'Sign in to Client Area',
+    'auth.client.sub' => 'Use the hosting account assigned when your plan was provisioned',
+    'auth.admin.title' => 'Sign in to Admin Panel',
+    'auth.admin.sub' => 'Enter your administrator credentials',
+    'auth.username' => 'Account',
+    'auth.password' => 'Password',
+    'auth.username.client.ph' => 'Hosting account',
+    'auth.username.admin.ph' => 'Administrator account',
+    'auth.password.ph' => 'Password',
+    'auth.show_password' => 'Show password',
+    'auth.login.client' => 'Sign in to Client Area',
+    'auth.login.admin' => 'Sign in to Admin Panel',
+    'auth.secure' => 'Secure sign-in',
+    'auth.captcha' => 'Security check',
+    'user.current_host' => 'Current hosting',
+    'user.current_plan' => 'Current plan',
+    'user.group.plan' => 'Current plan',
+    'auth.contact' => 'Need help? Contact your provider: :contact',
+
+    // Login features
+    'auth.feature.servers' => 'Multi-node BT Panel management for Linux & Windows',
+    'auth.feature.api' => 'Drop-in MNBT API compatible with MoFang Billing & ProKVM',
+    'auth.feature.monitor' => 'Live disk / database / traffic monitoring with auto-suspension',
+    'auth.feature.panel' => 'Modern client area — files, databases, SSL in one place',
+
+    // Language
+    'lang.label' => 'Language',
+    'lang.zh' => '中文（简体）',
+    'lang.en' => 'English',
+
+    // Sidebar
+    'nav.group.workspace' => 'Workspace',
+    'nav.group.business' => 'Business',
+    'nav.group.infra' => 'Infrastructure',
+    'nav.group.system' => 'System',
+    'nav.group.overview' => 'Overview',
+    'nav.group.site' => 'Site',
+    'nav.group.resource' => 'Resources',
+    'nav.group.misc' => 'More',
+    'nav.dashboard' => 'Dashboard',
+    'nav.hostings' => 'Hostings',
+    'nav.clients' => 'Clients',
+    'nav.plans' => 'Plans',
+    'nav.servers' => 'BT Nodes',
+    'nav.monitor' => 'Monitor & Jobs',
+    'nav.integration' => 'Integration',
+    'nav.logs' => 'Audit Logs',
+    'nav.settings' => 'Settings',
+    'nav.user.overview' => 'Console',
+    'nav.site' => 'Website Settings',
+    'nav.domains' => 'Domains',
+    'nav.ssl' => 'SSL Certificates',
+    'nav.files' => 'File Manager',
+    'nav.database' => 'Databases',
+    'nav.ftp' => 'FTP Accounts',
+    'nav.user.logs' => 'Access Logs',
+    'nav.account' => 'Account',
+
+    // Roles
+    'role.admin' => 'Administrator',
+    'role.client' => 'Client',
+
+    // Footer
+    'footer.project' => ':name · :edition · free & open source',
+];

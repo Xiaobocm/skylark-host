@@ -7,6 +7,22 @@ use App\Core\Csrf;
 use App\Core\Icons;
 use App\Core\Settings;
 
+function t(string $key, array $replace = []): string
+{
+    return \App\Core\Lang::trans($key, $replace);
+}
+
+function lang_locale(): string
+{
+    return \App\Core\Lang::locale();
+}
+
+function lang_switch_url(string $locale): string
+{
+    $query = array_merge($_GET, ['lang' => $locale]);
+    return \App\Core\App::currentPath() . '?' . http_build_query($query);
+}
+
 function e(mixed $value): string
 {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

@@ -12,32 +12,32 @@ try {
 }
 $groups = [
     [
-        'label' => '工作台',
+        'label' => t('nav.group.workspace'),
         'items' => [
-            ['key' => 'dashboard', 'label' => '仪表盘', 'icon' => 'dashboard', 'url' => '/admin'],
+            ['key' => 'dashboard', 'label' => t('nav.dashboard'), 'icon' => 'dashboard', 'url' => '/admin'],
         ],
     ],
     [
-        'label' => '业务',
+        'label' => t('nav.group.business'),
         'items' => [
-            ['key' => 'hostings', 'label' => '主机管理', 'icon' => 'hosting', 'url' => '/admin/hostings'],
-            ['key' => 'clients', 'label' => '客户管理', 'icon' => 'users', 'url' => '/admin/clients'],
-            ['key' => 'plans', 'label' => '套餐管理', 'icon' => 'package', 'url' => '/admin/plans'],
+            ['key' => 'hostings', 'label' => t('nav.hostings'), 'icon' => 'hosting', 'url' => '/admin/hostings'],
+            ['key' => 'clients', 'label' => t('nav.clients'), 'icon' => 'users', 'url' => '/admin/clients'],
+            ['key' => 'plans', 'label' => t('nav.plans'), 'icon' => 'package', 'url' => '/admin/plans'],
         ],
     ],
     [
-        'label' => '基础设施',
+        'label' => t('nav.group.infra'),
         'items' => [
-            ['key' => 'servers', 'label' => '宝塔节点', 'icon' => 'server', 'url' => '/admin/servers'],
-            ['key' => 'monitor', 'label' => '监控与任务', 'icon' => 'activity', 'url' => '/admin/monitor', 'badge' => $expiringCount > 0 ? $expiringCount : null],
+            ['key' => 'servers', 'label' => t('nav.servers'), 'icon' => 'server', 'url' => '/admin/servers'],
+            ['key' => 'monitor', 'label' => t('nav.monitor'), 'icon' => 'activity', 'url' => '/admin/monitor', 'badge' => $expiringCount > 0 ? $expiringCount : null],
         ],
     ],
     [
-        'label' => '系统',
+        'label' => t('nav.group.system'),
         'items' => [
-            ['key' => 'integration', 'label' => '对接文档', 'icon' => 'key', 'url' => '/admin/integration'],
-            ['key' => 'logs', 'label' => '操作日志', 'icon' => 'logs', 'url' => '/admin/logs'],
-            ['key' => 'settings', 'label' => '系统设置', 'icon' => 'settings', 'url' => '/admin/settings'],
+            ['key' => 'integration', 'label' => t('nav.integration'), 'icon' => 'key', 'url' => '/admin/integration'],
+            ['key' => 'logs', 'label' => t('nav.logs'), 'icon' => 'logs', 'url' => '/admin/logs'],
+            ['key' => 'settings', 'label' => t('nav.settings'), 'icon' => 'settings', 'url' => '/admin/settings'],
         ],
     ],
 ];
@@ -46,15 +46,15 @@ $groups = [
     <a class="sidebar-brand" href="<?= url('/admin') ?>">
         <span class="brand-mark"><?= icon('layers', 22) ?></span>
         <span class="brand-text">
-            <span class="brand-name"><?= e(setting('site_name', 'SkyLark')) ?></span>
-            <span class="brand-sub">Host Control</span>
+            <span class="brand-name"><?= e(setting('site_name', t('brand.name'))) ?></span>
+            <span class="brand-sub"><?= t('brand.sub') ?></span>
         </span>
     </a>
 
     <div class="nav-scroll">
         <?php foreach ($groups as $group): ?>
             <div class="nav-group">
-                <div class="nav-label"><?= e($group['label']) ?></div>
+                <div class="nav-label"><?= is_string($group['label']) && str_starts_with($group['label'], 't(') ? e($group['label']) : e($group['label']) ?></div>
                 <?php foreach ($group['items'] as $item): ?>
                     <a class="nav-link <?= ($activeNav ?? '') === $item['key'] ? 'is-active' : '' ?>" href="<?= url($item['url']) ?>">
                         <?= icon($item['icon'], 18) ?>
@@ -71,7 +71,7 @@ $groups = [
             <span class="avatar"><?= e(initials($admin['name'] ?: $admin['username'])) ?></span>
             <span class="sidebar-user-meta">
                 <span class="sidebar-user-name"><?= e($admin['name'] ?: $admin['username']) ?></span>
-                <span class="sidebar-user-role">超级管理员</span>
+                <span class="sidebar-user-role"><?= t('role.admin') ?></span>
             </span>
             <span style="margin-left:auto; color: var(--sidebar-muted);"><?= icon('settings', 15) ?></span>
         </a>

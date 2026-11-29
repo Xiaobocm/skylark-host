@@ -1,12 +1,12 @@
 <?php
 /** @var string $content */
 $pageTitle = $pageTitle ?? '';
-$siteName = $siteName ?? setting('site_name', 'SkyLark');
+$siteName = $siteName ?? setting('site_name', t('brand.name'));
 $bodyClass = $bodyClass ?? '';
 $theme = setting('default_theme', 'light');
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="<?= e($theme) ?>">
+<html lang="<?= e(lang_locale()) ?>" data-theme="<?= e($theme) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

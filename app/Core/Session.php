@@ -11,7 +11,7 @@ final class Session
             return;
         }
 
-        $name = (string) Env::get('SESSION_NAME', 'skyline_session');
+        $name = (string) Env::get('SESSION_NAME', 'skylark_session');
         $lifetime = (int) Env::get('SESSION_LIFETIME', 7200);
         $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || (($_SERVER['SERVER_PORT'] ?? '') === '443')

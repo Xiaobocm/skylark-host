@@ -152,7 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $envValues = [
-                'APP_NAME' => trim((string) ($_POST['site_name'] ?? 'Skyline Host')),
+                'APP_NAME' => trim((string) ($_POST['site_name'] ?? 'SkyLark Host')),
                 'APP_ENV' => 'production',
                 'APP_DEBUG' => 'false',
                 'APP_KEY' => \App\Core\Crypto::generateKey(),
@@ -163,7 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'DB_DATABASE' => $driver === 'sqlite' ? $database : trim((string) $_POST['db_database']),
                 'DB_USERNAME' => trim((string) ($_POST['db_username'] ?? '')),
                 'DB_PASSWORD' => (string) ($_POST['db_password'] ?? ''),
-                'SESSION_NAME' => 'skyline_session',
+                'SESSION_NAME' => 'skylark_session',
                 'SESSION_LIFETIME' => '7200',
             ];
             $envContent = '';
@@ -191,7 +191,7 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>安装向导 · Skyline Host</title>
+    <title>安装向导 · SkyLark Host</title>
     <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
     <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
 </head>
@@ -201,7 +201,7 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
             <div class="flex items-center gap-12">
                 <span class="brand-mark"><?= icon('layers', 24) ?></span>
                 <span>
-                    <span class="auth-brand-name" style="display:block;">Skyline Host</span>
+                    <span class="auth-brand-name" style="display:block;">SkyLark Host</span>
                     <span class="auth-brand-sub">Installation</span>
                 </span>
             </div>
@@ -212,7 +212,7 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
                 <div class="auth-feature"><span class="auth-feature-icon"><?= icon('check-circle', 15) ?></span><span>自动生成加密密钥与配置文件</span></div>
                 <div class="auth-feature"><span class="auth-feature-icon"><?= icon('check-circle', 15) ?></span><span>PHP 8.1+，无需 Composer 依赖</span></div>
             </div>
-            <div class="auth-legal">Skyline Host v<?= e(App::VERSION) ?> · 现代化宝塔虚拟主机系统</div>
+            <div class="auth-legal">SkyLark Host v<?= e(App::VERSION) ?> · 现代化宝塔虚拟主机系统</div>
         </div>
 
         <div class="auth-panel">
@@ -275,7 +275,7 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
                             </div>
                             <div class="form-field">
                                 <label class="label" for="db_database">数据库名</label>
-                                <input class="input" type="text" id="db_database" name="db_database" value="skyline_host" placeholder="需提前创建">
+                                <input class="input" type="text" id="db_database" name="db_database" value="skylark_host" placeholder="需提前创建">
                             </div>
                             <div class="form-field">
                                 <label class="label" for="db_username">用户名</label>
@@ -294,7 +294,7 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
                         <div class="section-title">站点信息</div>
                         <div class="form-field" style="margin-bottom:12px;">
                             <label class="label" for="site_name">站点名称</label>
-                            <input class="input" type="text" id="site_name" name="site_name" value="Skyline Host">
+                            <input class="input" type="text" id="site_name" name="site_name" value="SkyLark Host">
                         </div>
 
                         <div class="section-title">管理员账号</div>

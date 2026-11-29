@@ -14,7 +14,7 @@ final class View
             throw new \RuntimeException('视图不存在：' . $view);
         }
 
-        $data['siteName'] = setting('site_name', 'Skyline');
+        $data['siteName'] = setting('site_name', 'SkyLark');
         $data['siteTagline'] = setting('site_tagline', '');
         $data['currentYear'] = date('Y');
 

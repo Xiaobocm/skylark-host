@@ -11,6 +11,6 @@ $message = $message ?? '您访问的页面可能已被移动或删除。';
         <div class="flex items-center justify-center gap-12" style="margin-top:28px;">
             <a class="btn btn-light" href="<?= url('/') ?>">返回首页</a>
         </div>
-        <div style="margin-top:40px; color:#68758f; font-size:11px;"><?= e(setting('site_name', 'Skyline')) ?></div>
+        <div style="margin-top:40px; color:#68758f; font-size:11px;"><?= e(setting('site_name', 'SkyLark')) ?></div>
     </div>
 </div>

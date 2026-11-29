@@ -70,7 +70,7 @@ final class BtPanel
             'type' => 'PHP',
             'version' => (string) ($options['php_version'] ?? '8.2'),
             'port' => '80',
-            'ps' => (string) ($options['remark'] ?? 'Skyline 虚拟主机'),
+            'ps' => (string) ($options['remark'] ?? 'SkyLark 虚拟主机'),
             'ftp' => !empty($options['ftp']) ? 'true' : 'false',
             'ftp_username' => (string) ($options['ftp_user'] ?? ''),
             'ftp_password' => (string) ($options['ftp_password'] ?? ''),
@@ -263,7 +263,7 @@ final class BtPanel
             'ftp_username' => $username,
             'ftp_password' => $password,
             'path' => $path,
-            'ps' => $ps !== '' ? $ps : 'Skyline',
+            'ps' => $ps !== '' ? $ps : 'SkyLark',
         ]);
     }
 
@@ -516,7 +516,7 @@ final class BtPanel
                 CURLOPT_SSL_VERIFYHOST => false,
                 CURLOPT_FOLLOWLOCATION => true,
                 CURLOPT_MAXREDIRS => 3,
-                CURLOPT_USERAGENT => 'SkylineHost/' . \App\Core\App::VERSION,
+                CURLOPT_USERAGENT => 'SkyLarkHost/' . \App\Core\App::VERSION,
             ]);
             $raw = curl_exec($ch);
             $error = curl_error($ch);
@@ -600,11 +600,11 @@ final class BtPanel
         }
         $lines = [
             '<?php',
-            '// Skyline 演示文件',
+            '// SkyLark 演示文件',
             '// 路径：' . $filePath,
             '// 首次读取时间：' . date('Y-m-d H:i:s'),
             '',
-            "echo 'Hello, Skyline Host!';",
+            "echo 'Hello, SkyLark Host!';",
             '',
         ];
         $body = implode("\n", $lines);
@@ -631,8 +631,8 @@ final class BtPanel
             $site = (string) ($data['id'] ?? '');
             return $ok([
                 'domains' => [
-                    ['name' => 'demo-' . $site . '.skyline.test', 'port' => 80, 'id' => 1],
-                    ['name' => 'www.demo-' . $site . '.skyline.test', 'port' => 80, 'id' => 2],
+                    ['name' => 'demo-' . $site . '.skylark.test', 'port' => 80, 'id' => 1],
+                    ['name' => 'www.demo-' . $site . '.skylark.test', 'port' => 80, 'id' => 2],
                 ],
                 'binding' => [],
             ]);

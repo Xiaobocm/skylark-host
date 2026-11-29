@@ -81,7 +81,7 @@ final class FtpController extends BaseController
                 throw new ServiceException('FTP 密码长度不能少于 6 位');
             }
             $panel = Panel::make($this->server());
-            $result = $panel->addFtp($name, $password, $this->sitePath(), 'Skyline 子账户');
+            $result = $panel->addFtp($name, $password, $this->sitePath(), 'SkyLark 子账户');
             if (!$result['ok']) {
                 throw new ServiceException($result['msg'] ?: '添加 FTP 账户失败');
             }

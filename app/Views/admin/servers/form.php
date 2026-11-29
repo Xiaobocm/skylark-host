@@ -72,7 +72,7 @@ $value = static function (string $key, mixed $default = '') use ($server) {
                     <div class="form-field">
                         <label class="label" for="domain_suffix">默认域名后缀</label>
                         <input class="input" type="text" id="domain_suffix" name="domain_suffix" value="<?= e($value('domain_suffix')) ?>" placeholder="例如：hk.example.com">
-                        <div class="field-hint">API 开通无独立域名时，自动生成 <code>站点名.后缀</code>；留空使用 skyline.local。</div>
+                        <div class="field-hint">API 开通无独立域名时，自动生成 <code>站点名.后缀</code>；留空使用 skylark.local。</div>
                     </div>
                     <div class="form-field">
                         <label class="label">安全访问</label>

@@ -14,11 +14,11 @@ $activeNav = $activeNav ?? '';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title><?= e($pageTitle) ?><?= $pageTitle !== '' ? ' · ' : '' ?><?= e($siteName ?? setting('site_name', 'Skyline')) ?> 客户面板</title>
+    <title><?= e($pageTitle) ?><?= $pageTitle !== '' ? ' · ' : '' ?><?= e($siteName ?? setting('site_name', 'SkyLark')) ?> 客户面板</title>
     <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
     <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
     <script>
-        try { const q = new URLSearchParams(location.search).get('theme'); if (q === 'dark' || q === 'light') { document.documentElement.dataset.theme = q; } else { const t = localStorage.getItem('skyline-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } } catch (e) {}
+        try { const q = new URLSearchParams(location.search).get('theme'); if (q === 'dark' || q === 'light') { document.documentElement.dataset.theme = q; } else { const t = localStorage.getItem('skylark-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } } catch (e) {}
     </script>
 </head>
 <body>

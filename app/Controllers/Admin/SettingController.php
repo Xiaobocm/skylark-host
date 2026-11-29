@@ -32,7 +32,7 @@ final class SettingController
     {
         Csrf::require();
         Settings::setMany([
-            'site_name' => trim((string) $request->input('site_name', 'Skyline')),
+            'site_name' => trim((string) $request->input('site_name', 'SkyLark')),
             'site_tagline' => trim((string) $request->input('site_tagline', '')),
             'footer_text' => trim((string) $request->input('footer_text', '')),
             'support_contact' => trim((string) $request->input('support_contact', '')),

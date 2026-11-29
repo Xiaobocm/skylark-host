@@ -9,7 +9,7 @@ $isAdmin = $role === 'admin';
             <div class="flex items-center gap-12">
                 <span class="brand-mark"><?= icon('layers', 24) ?></span>
                 <span>
-                    <span class="auth-brand-name" style="display:block;"><?= e(setting('site_name', 'Skyline')) ?></span>
+                    <span class="auth-brand-name" style="display:block;"><?= e(setting('site_name', 'SkyLark')) ?></span>
                     <span class="auth-brand-sub">Cloud Hosting Panel</span>
                 </span>
             </div>
@@ -41,7 +41,7 @@ $isAdmin = $role === 'admin';
             </div>
 
             <div class="auth-legal">
-                <?= e(setting('footer_text', 'Skyline Host')) ?> · v<?= e(\App\Core\App::VERSION) ?>
+                <?= e(setting('footer_text', 'SkyLark Host')) ?> · v<?= e(\App\Core\App::VERSION) ?>
             </div>
         </div>
 
@@ -90,7 +90,7 @@ $isAdmin = $role === 'admin';
                     <?php if (setting('support_contact')): ?>
                         遇到问题？联系服务商：<?= e(setting('support_contact')) ?><br>
                     <?php endif; ?>
-                    <?= e(setting('site_name', 'Skyline')) ?> · 安全登录入口
+                    <?= e(setting('site_name', 'SkyLark')) ?> · 安全登录入口
                 </div>
             </div>
         </div>

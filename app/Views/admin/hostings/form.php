@@ -160,7 +160,7 @@ $value = static function (string $key, mixed $default = '') use ($selectedPlan, 
             <div class="panel-head"><div class="panel-head-copy"><div class="panel-title">小提示</div></div></div>
             <div class="panel-body">
                 <div class="alert alert-info" style="margin-bottom:12px;"><?= icon('info', 15) ?><span>开通前请确认节点「测试连接」成功，并且主域名已在 DNS 中解析到该节点。</span></div>
-                <div class="alert alert-warning" style="margin-bottom:0;"><?= icon('alert', 15) ?><span>若主域名留空且节点未配置默认域名后缀，将生成 <code>*.skyline.local</code> 临时域名，客户可稍后绑定正式域名。</span></div>
+                <div class="alert alert-warning" style="margin-bottom:0;"><?= icon('alert', 15) ?><span>若主域名留空且节点未配置默认域名后缀，将生成 <code>*.skylark.local</code> 临时域名，客户可稍后绑定正式域名。</span></div>
             </div>
         </div>
     </div>

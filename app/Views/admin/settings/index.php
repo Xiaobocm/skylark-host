@@ -60,7 +60,7 @@ $cronUrl = app_url() . '/cron.php?token=' . e($settings['cron_token'] ?? '');
             <div class="panel-body">
                 <div style="background:linear-gradient(135deg,#0d1530,#1c2664); border-radius:16px; padding:24px; color:#fff;">
                     <span class="brand-mark" style="width:44px;height:44px;"><?= icon('layers', 23) ?></span>
-                    <div style="font-size:18px;font-weight:700;margin-top:14px;"><?= e($settings['site_name'] ?? 'Skyline') ?></div>
+                    <div style="font-size:18px;font-weight:700;margin-top:14px;"><?= e($settings['site_name'] ?? 'SkyLark') ?></div>
                     <div style="font-size:11px;color:#9aa8ce;margin-top:4px;"><?= e($settings['site_tagline'] ?? '') ?></div>
                     <div style="margin-top:18px;font-size:11px;color:#7f8db4;"><?= e($settings['footer_text'] ?? '') ?></div>
                 </div>
@@ -221,7 +221,7 @@ $cronUrl = app_url() . '/cron.php?token=' . e($settings['cron_token'] ?? '');
             <div class="panel-head"><div class="panel-head-copy"><div class="panel-title">运行环境</div></div></div>
             <div class="panel-body">
                 <div class="detail-list" style="grid-template-columns:1fr;">
-                    <div class="detail-item"><div class="label-text">面板版本</div><div class="value">Skyline <?= e(\App\Core\App::VERSION) ?></div></div>
+                    <div class="detail-item"><div class="label-text">面板版本</div><div class="value">SkyLark <?= e(\App\Core\App::VERSION) ?></div></div>
                     <div class="detail-item"><div class="label-text">PHP 版本</div><div class="value"><?= e(PHP_VERSION) ?></div></div>
                     <div class="detail-item"><div class="label-text">数据库</div><div class="value"><?= e(strtoupper(\App\Core\Database::driver())) ?></div></div>
                     <div class="detail-item"><div class="label-text">时区</div><div class="value"><?= e(date_default_timezone_get()) ?></div></div>

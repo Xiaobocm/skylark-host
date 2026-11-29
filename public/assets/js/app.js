@@ -6,7 +6,7 @@
 
     /* ------------------------------- Theme ------------------------------- */
     const root = document.documentElement;
-    const savedTheme = localStorage.getItem('skyline-theme');
+    const savedTheme = localStorage.getItem('skylark-theme');
     if (savedTheme === 'dark' || savedTheme === 'light') {
         root.setAttribute('data-theme', savedTheme);
     }
@@ -22,7 +22,7 @@
         btn.addEventListener('click', () => {
             const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
             root.setAttribute('data-theme', next);
-            localStorage.setItem('skyline-theme', next);
+            localStorage.setItem('skylark-theme', next);
             updateThemeIcons();
             renderCharts();
         });

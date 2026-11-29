@@ -46,7 +46,7 @@ $groups = [
     <a class="sidebar-brand" href="<?= url('/admin') ?>">
         <span class="brand-mark"><?= icon('layers', 22) ?></span>
         <span class="brand-text">
-            <span class="brand-name"><?= e(setting('site_name', 'Skyline')) ?></span>
+            <span class="brand-name"><?= e(setting('site_name', 'SkyLark')) ?></span>
             <span class="brand-sub">Host Control</span>
         </span>
     </a>

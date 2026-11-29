@@ -8,7 +8,7 @@ use Throwable;
 final class App
 {
     public const VERSION = '1.0.0';
-    public const CODENAME = 'Skyline';
+    public const CODENAME = 'SkyLark';
 
     private static string $basePath = '';
     private static string $currentPath = '/';

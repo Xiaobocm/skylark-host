@@ -81,7 +81,7 @@ final class HostingService
             $suffix = trim((string) ($server['domain_suffix'] ?? ''));
             $requestedDomain = $suffix !== ''
                 ? $siteName . '.' . ltrim($suffix, '.')
-                : $siteName . '.skyline.local';
+                : $siteName . '.skylark.local';
         }
 
         $ftpUser = self::safeAccount($username, 20);
@@ -107,7 +107,7 @@ final class HostingService
             'database' => !$isCdn,
             'db_user' => $dbUser,
             'db_password' => $password,
-            'remark' => $input['remark'] ?? 'Skyline 虚拟主机',
+            'remark' => $input['remark'] ?? 'SkyLark 虚拟主机',
         ]);
 
         if (!$result['ok']) {

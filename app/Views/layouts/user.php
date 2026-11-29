@@ -18,7 +18,7 @@ $activeNav = $activeNav ?? '';
     <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
     <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
     <script>
-        try { const t = localStorage.getItem('skyline-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
+        try { const q = new URLSearchParams(location.search).get('theme'); if (q === 'dark' || q === 'light') { document.documentElement.dataset.theme = q; } else { const t = localStorage.getItem('skyline-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } } catch (e) {}
     </script>
 </head>
 <body>

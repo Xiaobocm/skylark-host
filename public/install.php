@@ -72,20 +72,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 Database::connect(['driver' => 'sqlite', 'database' => $database]);
             } else {
+                $host = trim((string) $_POST['db_host']);
+                $port = (int) $_POST['db_port'];
+                $username = trim((string) $_POST['db_username']);
+                $password = (string) $_POST['db_password'];
+                $database = trim((string) $_POST['db_database']);
+                if (!preg_match('/^[A-Za-z0-9_]+$/', $database)) {
+                    throw new RuntimeException('数据库名只能包含字母、数字和下划线');
+                }
+                // 预检连接（不选库）
+                try {
+                    $probe = new PDO("mysql:host={$host};port={$port};charset=utf8mb4", $username, $password, [
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_TIMEOUT => 8,
+                    ]);
+                } catch (PDOException $e) {
+                    throw new RuntimeException('无法连接 MySQL：' . $e->getMessage() . '（请检查地址、端口、账号密码，以及 MySQL 用户是否允许来自本机的连接）');
+                }
+                $version = $probe->query('SELECT VERSION()')->fetchColumn();
+                if (version_compare((string) $version, '5.5.0', '<')) {
+                    throw new RuntimeException('MySQL 版本过低（' . $version . '），需要 5.5 及以上');
+                }
+                // 自动建库（多数 root 账户可用，无权限时给出明确提示）
+                if (!empty($_POST['db_create'])) {
+                    try {
+                        $probe->exec("CREATE DATABASE IF NOT EXISTS `{$database}` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                    } catch (PDOException $e) {
+                        throw new RuntimeException('自动创建数据库失败：' . $e->getMessage() . '（请手动创建后取消勾选自动建库）');
+                    }
+                }
                 Database::connect([
                     'driver' => 'mysql',
-                    'host' => trim((string) $_POST['db_host']),
-                    'port' => (int) $_POST['db_port'],
-                    'database' => trim((string) $_POST['db_database']),
-                    'username' => trim((string) $_POST['db_username']),
-                    'password' => (string) $_POST['db_password'],
+                    'host' => $host,
+                    'port' => $port,
+                    'database' => $database,
+                    'username' => $username,
+                    'password' => $password,
                 ]);
             }
 
             $schemaFile = BASE_PATH . '/database/schema.' . ($driver === 'sqlite' ? 'sqlite' : 'mysql') . '.sql';
             $sql = (string) file_get_contents($schemaFile);
             if ($driver === 'mysql') {
-                foreach (array_filter(array_map('trim', explode(';', $sql))) as $statement) {
+                $lines = [];
+                foreach (explode("
+", $sql) as $line) {
+                    if (!str_starts_with(ltrim($line), '--')) {
+                        $lines[] = $line;
+                    }
+                }
+                foreach (array_filter(array_map('trim', explode(';', implode("
+", $lines)))) as $statement) {
                     if ($statement !== '') {
                         Database::run($statement);
                     }
@@ -247,6 +284,9 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
                             <div class="form-field full">
                                 <label class="label" for="db_password">密码</label>
                                 <input class="input" type="password" id="db_password" name="db_password">
+                            </div>
+                            <div class="form-field full">
+                                <label class="check"><input type="checkbox" name="db_create" value="1" checked> <span>自动创建数据库（需账号有建库权限）</span></label>
                             </div>
                         </div>
 

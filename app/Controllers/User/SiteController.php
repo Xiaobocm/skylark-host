@@ -72,9 +72,13 @@ final class SiteController extends BaseController
     {
         $this->boot($request);
         Csrf::require();
-        $version = (string) $request->input('php_version', '');
+        $version = trim((string) $request->input('php_version', ''));
         if ($version === '') {
             flash_message('error', '请选择 PHP 版本');
+            Response::redirect('/user/site' . $this->hostingParam());
+        }
+        if (!$this->isAllowedPhpVersion($version)) {
+            flash_message('error', '不支持的 PHP 版本');
             Response::redirect('/user/site' . $this->hostingParam());
         }
         try {
@@ -97,6 +101,10 @@ final class SiteController extends BaseController
         $this->boot($request);
         Csrf::require();
         $index = trim((string) $request->input('index', 'index.php,index.html'));
+        if ($index === '' || mb_strlen($index) > 191 || !preg_match('/^[A-Za-z0-9_,.\- ]+$/', $index)) {
+            flash_message('error', '默认文档格式不正确（逗号分隔的静态文件名）');
+            Response::redirect('/user/site' . $this->hostingParam());
+        }
         try {
             $panel = Panel::make($this->server());
             $result = $panel->setIndex((string) $this->hosting['bt_site_id'], $index);
@@ -119,6 +127,10 @@ final class SiteController extends BaseController
         if ($runPath === '' || !str_starts_with($runPath, '/')) {
             $runPath = '/' . ltrim($runPath, '/');
         }
+        if (str_contains($runPath, '..') || mb_strlen($runPath) > 191 || !preg_match('#^/[A-Za-z0-9_./\-]*$#', $runPath)) {
+            flash_message('error', '运行目录格式不正确');
+            Response::redirect('/user/site' . $this->hostingParam());
+        }
         try {
             $panel = Panel::make($this->server());
             $result = $panel->setRunPath((string) $this->hosting['bt_site_id'], $runPath);
@@ -138,6 +150,10 @@ final class SiteController extends BaseController
         $this->boot($request);
         Csrf::require();
         $data = (string) $request->input('rewrite', '');
+        if (strlen($data) > 65535) {
+            flash_message('error', '伪静态规则内容过长');
+            Response::redirect('/user/site' . $this->hostingParam());
+        }
         try {
             $panel = Panel::make($this->server());
             $result = $panel->setRewrite((string) $this->hosting['site_name'], $data);
@@ -150,6 +166,14 @@ final class SiteController extends BaseController
             flash_message('error', '保存失败：' . $e->getMessage());
         }
         Response::redirect('/user/site' . $this->hostingParam());
+    }
+
+    private function isAllowedPhpVersion(string $version): bool
+    {
+        if (!preg_match('/^[0-9]{1,2}\.[0-9]{1,2}$/', $version)) {
+            return false;
+        }
+        return in_array($version, $this->phpVersions(), true);
     }
 
     private function phpVersions(): array

@@ -7,10 +7,15 @@ return [
     'brand.sub' => 'HOST CONTROL',
     'brand.client.sub' => 'CLIENT AREA',
     'brand.tagline' => '把宝塔面板变成可售卖的云',
-    'brand.edition.open' => '开源版',
-    'brand.sponsor.project' => '本项目为 SinoFlare 扶持项目',
-    'brand.upgrade' => '当前版本 :version（开源版，完全免费）。更新请前往仓库；若需要 Max 版本请联系 support@sinoflare.com',
-    'brand.update.check' => '当前版本 :version · 更新请前往 GitHub 仓库',
+    'brand.edition.open' => '社区版',
+    'brand.edition' => '社区版 · 永久免费',
+    'brand.free' => '永久免费 · 开源',
+    'brand.sponsor.project' => '社区版 · 永久免费，面向所有用户',
+    'brand.upgrade' => '当前版本 :version（社区版，永久免费）。更新日志与最新版本请前往 GitHub 仓库查看。',
+    'brand.update.check' => '当前版本 :version · 检查更新',
+    'brand.release_date' => '最后维护 :date',
+    'brand.team' => '开发团队 :team',
+    'brand.repo' => 'GitHub 仓库',
 
     // 通用
     'common.login' => '登录',
@@ -59,6 +64,7 @@ return [
     'user.current_plan' => '当前套餐',
     'user.group.plan' => '当前套餐',
     'auth.contact' => '遇到问题？联系服务商：:contact',
+    'auth.lead' => '多宝塔节点统一纳管 · 主机全生命周期自动化 · 资源用量实时监控<br>完整兼容魔方财务 / ProKVM 的 MNBT 对接接口',
 
     // 登录页特性
     'auth.feature.servers' => '多宝塔节点统一纳管，支持 Linux / Windows',
@@ -89,6 +95,7 @@ return [
     'nav.integration' => '对接文档',
     'nav.logs' => '操作日志',
     'nav.settings' => '系统设置',
+    'nav.update' => '关于与更新',
     'nav.user.overview' => '控制台',
     'nav.site' => '网站设置',
     'nav.domains' => '域名管理',
@@ -104,5 +111,29 @@ return [
     'role.client' => '客户账号',
 
     // 底部
-    'footer.project' => ':name · :edition · 免费开源',
+    'footer.project' => ':name · :edition · v:version · 永久免费',
+
+    // 关于与更新
+    'update.title' => '关于与更新',
+    'update.sub' => '版本信息、检查更新、系统健康检查与更新日志',
+    'update.edition' => '版本类型',
+    'update.current' => '当前版本',
+    'update.latest' => '最新版本',
+    'update.release_date' => '最后维护日期',
+    'update.team' => '开发团队',
+    'update.repo' => '代码仓库',
+    'update.status' => '更新状态',
+    'update.uptodate' => '当前已是最新版本。',
+    'update.available' => '发现新版本 :version。',
+    'update.error' => '检查更新失败',
+    'update.not_checked' => '尚未检查',
+    'update.check_now' => '检查更新',
+    'update.last_check' => '上次检查',
+    'update.remote_info' => '远程版本信息',
+    'update.visit_release' => '打开发布页面',
+    'update.changelog' => '版本更新日志（CHANGELOG）',
+    'update.health' => '系统健康与安全检查',
+    'update.free' => '社区版 · 永久免费 · 开源（MIT）',
+    'update.version_source' => '本地 VERSION 文件',
+    'update.commit' => '最新提交',
 ];

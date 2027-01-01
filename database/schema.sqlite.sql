@@ -1,4 +1,4 @@
--- Skyline Host 数据库结构（SQLite，用于本地体验 / 小型部署）
+-- SkyLark Host 数据库结构（SQLite，用于本地体验 / 小型部署）
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS `sky_settings` (
@@ -181,9 +181,9 @@ CREATE TABLE IF NOT EXISTS `sky_jobs` (
 );
 
 INSERT OR IGNORE INTO `sky_settings` (`skey`, `svalue`) VALUES
-('site_name', 'Skyline 云主机'),
-('site_tagline', '基于宝塔面板的现代化虚拟主机管理平台'),
-('footer_text', 'Skyline Host · 让每一台服务器都值得被认真托管'),
+('site_name', '霄鸾 SkyLark 云主机'),
+('site_tagline', '基于宝塔面板的现代化虚拟主机管理平台 · 社区版永久免费'),
+('footer_text', 'SkyLark Host · 让每一台服务器都值得被认真托管'),
 ('site_url', ''),
 ('support_contact', ''),
 ('panel_announcement', ''),
@@ -198,7 +198,9 @@ INSERT OR IGNORE INTO `sky_settings` (`skey`, `svalue`) VALUES
 ('default_theme', 'light'),
 ('provisioning_domain_suffix', ''),
 ('usage_last_run_at', ''),
-('version', '1.0.0');
+('edition', 'community'),
+('app_version', '1.1.0'),
+('version', '1.1.0');
 
 INSERT OR IGNORE INTO `sky_jobs` (`name`, `last_status`, `run_count`) VALUES
 ('usage_web', '', 0),

@@ -59,11 +59,14 @@ final class DatabaseController extends BaseController
         $this->boot($request);
         Csrf::require();
         $password = (string) $request->input('new_password', '');
-        if (mb_strlen($password) < 6) {
-            flash_message('error', '数据库密码长度不能少于 6 位');
+        if (mb_strlen($password) < 6 || mb_strlen($password) > 128) {
+            flash_message('error', '数据库密码长度需为 6-128 位');
             Response::redirect('/user/database' . $this->hostingParam());
         }
         try {
+            if ((int) $this->hosting['is_cdn'] === 1 || (string) $this->hosting['db_id'] === '') {
+                throw new ServiceException('该主机不包含数据库');
+            }
             $panel = Panel::make($this->server());
             $result = $panel->setDatabasePassword((string) $this->hosting['db_id'], (string) $this->hosting['db_name'], $password);
             if (!$result['ok']) {
@@ -84,6 +87,9 @@ final class DatabaseController extends BaseController
         Csrf::require();
         $access = $request->boolean('remote') ? '%' : 'localhost';
         try {
+            if ((int) $this->hosting['is_cdn'] === 1 || (string) $this->hosting['db_name'] === '') {
+                throw new ServiceException('该主机不包含数据库');
+            }
             $panel = Panel::make($this->server());
             $result = $panel->setDatabaseAccess((string) $this->hosting['db_name'], $access);
             if (!$result['ok']) {
@@ -102,6 +108,9 @@ final class DatabaseController extends BaseController
         $this->boot($request);
         Csrf::require();
         try {
+            if ((int) $this->hosting['is_cdn'] === 1 || (string) $this->hosting['db_id'] === '') {
+                throw new ServiceException('该主机不包含数据库');
+            }
             $panel = Panel::make($this->server());
             $result = $panel->createDatabaseBackup((string) $this->hosting['db_id']);
             if (!$result['ok']) {
@@ -121,10 +130,27 @@ final class DatabaseController extends BaseController
         Csrf::require();
         $backupId = (string) $request->input('backup_id', '');
         try {
-            if ($backupId === '') {
+            if ($backupId === '' || !ctype_digit($backupId)) {
                 throw new ServiceException('备份不存在');
             }
+            if ((int) $this->hosting['is_cdn'] === 1 || (string) $this->hosting['db_id'] === '') {
+                throw new ServiceException('该主机不包含数据库');
+            }
             $panel = Panel::make($this->server());
+            // 校验备份属于当前主机的数据库，防止越权删除同节点其他客户的备份
+            $list = $panel->databaseBackups((string) $this->hosting['db_id']);
+            $owned = false;
+            if ($list['ok']) {
+                foreach (($list['data']['data'] ?? []) as $backup) {
+                    if ((string) ($backup['id'] ?? '') === $backupId) {
+                        $owned = true;
+                        break;
+                    }
+                }
+            }
+            if (!$owned) {
+                throw new ServiceException('备份不存在或不属于当前数据库');
+            }
             $result = $panel->deleteDatabaseBackup($backupId);
             if (!$result['ok']) {
                 throw new ServiceException($result['msg']);

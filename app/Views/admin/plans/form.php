@@ -41,15 +41,15 @@ $value = static function (string $key, mixed $default = '') use ($plan) {
                     </div>
                     <div class="form-field">
                         <label class="label" for="web_mb">网页空间（MB） <span class="req">*</span></label>
-                        <input class="input" type="number" id="web_mb" name="web_mb" value="<?= e($value('web_mb', 1024)) ?>" min="0" required>
+                        <input class="input" type="number" id="web_mb" name="web_mb" value="<?= e($value('web_mb', 1024)) ?>" min="1" required>
                     </div>
                     <div class="form-field">
                         <label class="label" for="db_mb">数据库空间（MB） <span class="req">*</span></label>
-                        <input class="input" type="number" id="db_mb" name="db_mb" value="<?= e($value('db_mb', 256)) ?>" min="0" required>
+                        <input class="input" type="number" id="db_mb" name="db_mb" value="<?= e($value('db_mb', 256)) ?>" min="1" required>
                     </div>
                     <div class="form-field">
                         <label class="label" for="traffic_gb">月流量（GB） <span class="req">*</span></label>
-                        <input class="input" type="number" id="traffic_gb" name="traffic_gb" value="<?= e($value('traffic_gb', 50)) ?>" min="0" required>
+                        <input class="input" type="number" id="traffic_gb" name="traffic_gb" value="<?= e($value('traffic_gb', 50)) ?>" min="1" required>
                     </div>
                     <div class="form-field">
                         <label class="label" for="domain_limit">域名数量</label>

@@ -30,8 +30,8 @@ final class HostingService
         }
 
         $password = (string) ($input['password'] ?? '');
-        if (mb_strlen($password) < 6) {
-            throw new ServiceException('密码长度不能少于 6 位');
+        if (mb_strlen($password) < 6 || mb_strlen($password) > 128) {
+            throw new ServiceException('密码长度需为 6-128 位');
         }
 
         $client = null;
@@ -49,9 +49,12 @@ final class HostingService
         $trafficGb = max(1, (int) ($input['traffic_gb'] ?? 50));
         $domainLimit = max(0, (int) ($input['domain_limit'] ?? 5));
         $isCdn = (string) ($input['is_cdn'] ?? '0') === '1';
-        $phpVersion = (string) ($input['php_version'] ?? '');
+        $phpVersion = trim((string) ($input['php_version'] ?? ''));
         if ($phpVersion === '') {
             $phpVersion = (string) ($server['default_php'] ?: setting('default_php', '8.2'));
+        }
+        if (!self::isPhpVersion($phpVersion)) {
+            throw new ServiceException('PHP 版本格式不正确');
         }
         $expiryDate = self::normalizeDate($input['expiry_date'] ?? null);
         if ($expiryDate !== null && $expiryDate < date('Y-m-d')) {
@@ -197,9 +200,15 @@ final class HostingService
     {
         $panel = Panel::forHosting($hosting);
         if (!empty($hosting['bt_site_id'])) {
-            $panel->stopSite((string) $hosting['bt_site_id'], (string) $hosting['site_name']);
+            $stop = $panel->stopSite((string) $hosting['bt_site_id'], (string) $hosting['site_name']);
+            if (!$stop['ok']) {
+                throw new ServiceException('宝塔暂停网站失败：' . ($stop['msg'] ?: '未知错误'));
+            }
             if (!empty($hosting['ftp_id'])) {
-                $panel->setFtpStatus((string) $hosting['ftp_id'], (string) $hosting['ftp_user'], '0');
+                $ftp = $panel->setFtpStatus((string) $hosting['ftp_id'], (string) $hosting['ftp_user'], '0');
+                if (!$ftp['ok']) {
+                    throw new ServiceException('宝塔停用 FTP 失败：' . ($ftp['msg'] ?: '未知错误'));
+                }
             }
         }
         Hosting::update((int) $hosting['id'], ['status' => 'suspended', 'suspend_reason' => $reason]);
@@ -213,9 +222,15 @@ final class HostingService
         }
         $panel = Panel::forHosting($hosting);
         if (!empty($hosting['bt_site_id'])) {
-            $panel->startSite((string) $hosting['bt_site_id'], (string) $hosting['site_name']);
+            $start = $panel->startSite((string) $hosting['bt_site_id'], (string) $hosting['site_name']);
+            if (!$start['ok']) {
+                throw new ServiceException('宝塔启动网站失败：' . ($start['msg'] ?: '未知错误'));
+            }
             if (!empty($hosting['ftp_id'])) {
-                $panel->setFtpStatus((string) $hosting['ftp_id'], (string) $hosting['ftp_user'], '1');
+                $ftp = $panel->setFtpStatus((string) $hosting['ftp_id'], (string) $hosting['ftp_user'], '1');
+                if (!$ftp['ok']) {
+                    throw new ServiceException('宝塔启用 FTP 失败：' . ($ftp['msg'] ?: '未知错误'));
+                }
             }
         }
         Hosting::update((int) $hosting['id'], ['status' => 'active', 'suspend_reason' => null]);
@@ -227,7 +242,10 @@ final class HostingService
         $newDate = self::normalizeDate($newDate);
         $panel = Panel::forHosting($hosting);
         if (!empty($hosting['bt_site_id'])) {
-            $panel->setExpiry((string) $hosting['bt_site_id'], $newDate ?? '0000-00-00');
+            $result = $panel->setExpiry((string) $hosting['bt_site_id'], $newDate ?? '0000-00-00');
+            if (!$result['ok']) {
+                throw new ServiceException('宝塔更新到期时间失败：' . ($result['msg'] ?: '未知错误'));
+            }
         }
         $data = ['expiry_date' => $newDate];
         if ($newDate !== null && $newDate >= date('Y-m-d') && $hosting['status'] === 'suspended' && $hosting['suspend_reason'] === 'expiry') {
@@ -270,9 +288,15 @@ final class HostingService
         if (mb_strlen($newPassword) < 6) {
             throw new ServiceException('密码长度不能少于 6 位');
         }
+        if (mb_strlen($newPassword) > 128) {
+            throw new ServiceException('密码长度不能超过 128 位');
+        }
         $panel = Panel::forHosting($hosting);
         if (!empty($hosting['ftp_id'])) {
-            $panel->setFtpPassword((string) $hosting['ftp_id'], (string) $hosting['ftp_user'], $newPassword);
+            $result = $panel->setFtpPassword((string) $hosting['ftp_id'], (string) $hosting['ftp_user'], $newPassword);
+            if (!$result['ok']) {
+                throw new ServiceException('宝塔重置 FTP 密码失败：' . ($result['msg'] ?: '未知错误'));
+            }
         }
         Hosting::update((int) $hosting['id'], [
             'password_hash' => password_hash($newPassword, PASSWORD_DEFAULT),
@@ -295,21 +319,40 @@ final class HostingService
                 $update[$field] = max(0, (int) $data[$field]);
             }
         }
-        if (!empty($data['php_version']) && $data['php_version'] !== $hosting['php_version']) {
+        if (!empty($data['php_version']) && (string) $data['php_version'] !== (string) $hosting['php_version']) {
+            $version = trim((string) $data['php_version']);
+            if (!self::isPhpVersion($version)) {
+                throw new ServiceException('PHP 版本格式不正确');
+            }
             $panel = Panel::forHosting($hosting);
-            $result = $panel->setPhpVersion((string) $hosting['site_name'], (string) $data['php_version']);
+            $result = $panel->setPhpVersion((string) $hosting['site_name'], $version);
             if (!$result['ok']) {
                 throw new ServiceException('切换 PHP 版本失败：' . $result['msg']);
             }
-            $update['php_version'] = (string) $data['php_version'];
+            $update['php_version'] = $version;
         }
-        if (!empty($data['expiry_date'])) {
-            $update['expiry_date'] = self::normalizeDate($data['expiry_date']);
+        if (array_key_exists('expiry_date', $data)) {
+            $expiry = self::normalizeDate($data['expiry_date']);
+            if ((string) ($hosting['expiry_date'] ?? '') !== (string) ($expiry ?? '')) {
+                if (!empty($hosting['bt_site_id'])) {
+                    $panel = Panel::forHosting($hosting);
+                    $result = $panel->setExpiry((string) $hosting['bt_site_id'], $expiry ?? '0000-00-00');
+                    if (!$result['ok']) {
+                        throw new ServiceException('宝塔更新到期时间失败：' . ($result['msg'] ?: '未知错误'));
+                    }
+                }
+                $update['expiry_date'] = $expiry;
+            }
         }
         if ($update !== []) {
             Hosting::update((int) $hosting['id'], $update);
             Audit::log('hosting.update', '修改主机配置 ' . $hosting['username'], $update, null, null, (string) $hosting['username']);
         }
+    }
+
+    public static function isPhpVersion(string $version): bool
+    {
+        return (bool) preg_match('/^[0-9]{1,2}\.[0-9]{1,2}$/', $version);
     }
 
     public static function isDomain(string $domain): bool

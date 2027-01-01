@@ -29,6 +29,10 @@ final class AccountController extends BaseController
         $name = trim((string) $request->input('name', ''));
         $email = trim((string) $request->input('email', ''));
         $phone = trim((string) $request->input('phone', ''));
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            flash_message('error', '邮箱格式不正确');
+            Response::redirect('/user/account');
+        }
         try {
             Client::update((int) $client['id'], [
                 'name' => mb_substr($name, 0, 64),
@@ -54,8 +58,8 @@ final class AccountController extends BaseController
             flash_message('error', '当前密码不正确');
             Response::redirect('/user/account');
         }
-        if (mb_strlen($new) < 6) {
-            flash_message('error', '新密码长度不能少于 6 位');
+        if (mb_strlen($new) < 6 || mb_strlen($new) > 128) {
+            flash_message('error', '新密码长度需为 6-128 位');
             Response::redirect('/user/account');
         }
         if ($new !== $confirm) {

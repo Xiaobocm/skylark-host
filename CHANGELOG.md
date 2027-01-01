@@ -1,0 +1,55 @@
+# Changelog
+
+All notable changes to **SkyLark Host** are documented in this file.
+
+## [1.1.0] - 2027-01-01
+
+**Community Edition · Permanently Free** · Developed by **Xiaobocm** · Repository: <https://github.com/xiaobocm/skylark-host>
+
+### Added
+- **Update checker & About page** (`/admin/update`): checks GitHub `VERSION` / latest release / tags / latest commit, compares semantic versions, caches result for 6 hours, and supports manual re-check.
+- **System health & security checklist** on the About page: PHP version, PDO driver, required extensions, storage permission, `APP_KEY`, `APP_DEBUG`, HTTPS, `install.php` presence, API access control, cron token, `storage/.htaccess`.
+- **Release notes viewer** showing `CHANGELOG.md` directly inside the admin panel.
+- **Automatic upgrade migration** for existing installations (updates version metadata and normalizes legacy brand strings in settings).
+- **Multilingual documentation**: English (default) plus 简体中文 / 日本語 / 한국어 / Español README files; dedicated API and development guides in English and Chinese.
+- **QA test suites**: offline unit/integration suite (`tests/run.php`) and HTTP end-to-end smoke test (`tests/http_smoke.php`).
+- `VERSION` file (used by the update checker) and `storage/.htaccess` / root `.htaccess` hardening.
+
+### Changed
+- Completed the full rebrand to **SkyLark Host** across UI, schema defaults, installer, language packs and settings.
+- Upgraded version to **1.1.0** (`2027-01-01`, team **Xiaobocm**, repository `github.com/xiaobocm/skylark-host`).
+- Login page, installer, footer and settings now display: Community Edition, permanently free, version, last maintenance date, team and repository link.
+- Default UI locale is now **English** (browser language is still respected; Chinese pack remains available).
+- README rewritten from scratch; **English is the default**, with language selector links to translations.
+- Documentation now covers self-service API integration in detail (authentication, parameters, response format, examples, error codes).
+- Installer messages and version metadata updated; removed legacy commercial edition references.
+
+### Security
+- Added global security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Permitted-Cross-Domain-Policies`).
+- Hardened session handling: strict mode, cookies only, idle timeout regeneration, and trusted-proxy-only `X-Forwarded-*` handling (`TRUST_PROXY`).
+- Added per-IP login failure limit in addition to per-username limit.
+- Installer: validates database host/port, admin username/email, requires 8+ char admin password, strips control characters from `.env`, writes `.env` with `0600`, checks PDO drivers and root write permission.
+- FTP panel: every delete / password / status operation now verifies the account belongs to the current hosting site; primary account protected from ID mismatch.
+- Database panel: backup deletion verifies ownership of the backup ID; CDN / no-database hostings rejected.
+- File manager: rejects `..`, separators and control characters in all file names; save requires a file path; upload filename is sanitized; path traversal remains clamped to the site root.
+- PHP version and site settings (`index`, `run_path`, rewrite size) validated; invalid values rejected before calling BT Panel.
+- Server edit no longer accepts arbitrary call key changes; blank API key preserves the existing key.
+- Database helper validates table/column identifiers; `Validator::fail` no longer stores password/token fields in session.
+- Client password updates now enforce 6-64 characters; passwords globally limited to 128 characters.
+- API whitelist validates every entry as a real IP; cron token format validated; settings length limits applied.
+- BT Panel HTTP client supports `BT_SSL_VERIFY=true` for TLS verification and restricts curl protocols to HTTP/HTTPS.
+
+### Fixed
+- Fixed default installer redirect loop (`/install/` → `/install.php`).
+- Fixed editing a BT node with a blank API key wiping the stored key.
+- Fixed nested `<form>` on the API settings page (regenerate key button now uses `formaction`).
+- Fixed hosting suspend / unsuspend / renew / reset-password silently succeeding when the BT Panel request failed.
+- Fixed admin hosting expiry update not syncing to BT Panel.
+- Fixed traffic statistics not resetting the log marker when a new billing period starts.
+- Fixed SQLite/MySQL strict comparison when checking for an existing admin during installation.
+- Fixed client hosting-switch parameter allowing silent fallback to another owned hosting; invalid IDs are now rejected.
+- Removed production dependency on legacy sponsor/edition contacts from UI copy.
+
+## [1.0.0] - 2026-12-01
+
+- Initial public release: multi-node BT Panel management, hosting lifecycle, resource monitoring, MNBT-compatible billing API, Material Design 3 admin/client panels, MySQL/SQLite dual driver, `zh-CN` / `en` language packs.

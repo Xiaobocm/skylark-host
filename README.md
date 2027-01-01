@@ -1,91 +1,132 @@
 # 霄鸾 SkyLark Host
 
 <p align="center">
-  <img src="public/assets/img/favicon.svg" width="72" alt="霄鸾 SkyLark Host">
+  <img src="public/assets/img/favicon.svg" width="72" alt="SkyLark Host">
 </p>
 
-> **把每一台宝塔面板，变成可售卖的云。**
-> 兼容 MNBT 的魔方财务 / ProKVM 对接接口，全面重构：PHP 8.1+ · Material Design 3 · MySQL / SQLite 双驱动 · 零依赖。
+<p align="center">
+  <a href="https://github.com/xiaobocm/skylark-host"><img src="https://img.shields.io/badge/repository-GitHub-181717?style=flat-square&logo=github" alt="GitHub"></a>
+  <img src="https://img.shields.io/badge/version-1.1.0-6d7cff?style=flat-square" alt="Version 1.1.0">
+  <img src="https://img.shields.io/badge/edition-Community%20%C2%B7%20Permanently%20Free-16a34a?style=flat-square" alt="Community Edition, permanently free">
+  <img src="https://img.shields.io/badge/license-MIT-0ea5e9?style=flat-square" alt="MIT License">
+  <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.1+">
+  <img src="https://img.shields.io/badge/last%20maintained-2027--01--01-64748b?style=flat-square" alt="Last maintained 2027-01-01">
+</p>
 
-**名字释义**：霄，云霄九天；鸾，传说中翱翔云间的神鸟 ——「云霄上的鸾鸟」，寓意每台服务器都如神鸟般轻盈可靠地托起客户的业务。英文名 SkyLark 同为「云雀」，凌云而歌。
+<p align="center">
+  <b>English</b> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.ko.md">한국어</a> ·
+  <a href="README.es.md">Español</a>
+</p>
+
+> **Turn every BT Panel into sellable cloud hosting.**
+> Drop-in compatible with the MNBT billing API (MoFang Billing / ProKVM / SWAPIDC), rebuilt from the ground up: PHP 8.1+ · Material Design 3 · MySQL / SQLite · zero dependencies.
+
+**Community Edition — permanently free and open source (MIT)** · Maintained by **Xiaobocm** · Repository: <https://github.com/xiaobocm/skylark-host>
 
 ---
 
-## ✨ 特性
+## ✨ Highlights
 
 | | |
 |---|---|
-| 🎛️ **多宝塔节点纳管** | Linux / Windows 面板统一接入，每节点独立 API 密钥、独立调用密钥、连接测试 |
-| 🚀 **主机全生命周期** | 开通（自动建站 + FTP + 数据库）、暂停 / 恢复 / 续费 / 删除，一键完成 |
-| 📊 **资源监控** | 网页 / 数据库 / 流量定时统计，超限自动暂停、恢复自动解停、到期检查、月度清零 |
-| 🔗 **MNBT 接口 1:1 兼容** | 魔方财务、ProKVM、SWAPIDC 现有插件**零改动**直连 |
-| 🎨 **Material Design 3** | 色彩角色体系、浮动标签输入框、浅色 / 深色主题、ripple 动效 |
-| 🗄️ **双数据库驱动** | MySQL 5.5+ / MariaDB 10.4+ 与 SQLite 二选一，安装向导自动建库、连接预检 |
-| 🔐 **安全内置** | CSRF 全覆盖 · bcrypt + AES-256-GCM · 登录限流 · API 三级鉴权 + IP 白名单 · 全量操作审计 |
-| 🧩 **零依赖** | 自研微内核（Router / DB / View / Auth / CSRF / Crypto），无需 Composer |
+| 🎛️ **Multi-node BT Panel management** | Linux / Windows panels, per-node API key, per-node integration key, one-click connection test |
+| 🚀 **Full hosting lifecycle** | Provision (site + FTP + database), suspend / resume / renew / terminate / reset password |
+| 📊 **Resource monitoring** | Web / database / traffic collection, auto-suspend on quota overflow, auto-resume, expiry check, monthly traffic reset |
+| 🔗 **MNBT API 1:1 compatible** | Existing MoFang Billing / ProKVM / SWAPIDC modules work without modification |
+| 🎨 **Material Design 3** | Color-role system, floating labels, light / dark themes, ripple feedback |
+| 🗄️ **Dual database drivers** | MySQL 5.5+ / MariaDB 10.4+ or SQLite; installer creates the database and verifies connectivity |
+| 🔐 **Security built in** | Full CSRF coverage, bcrypt + AES-256-GCM, login rate limiting, API auth + IP whitelist, complete audit log |
+| 🛠️ **Self-service updates** | Built-in update checker against GitHub, health & security checklist, in-panel release notes |
+| 🌍 **Global ready** | English (default) + 简体中文 UI, multilingual README and bilingual developer/API documentation |
+| 🧩 **Zero dependencies** | Self-contained micro-kernel (Router / DB / View / Auth / CSRF / Crypto); no Composer required |
 
-## 🚀 快速开始
+### What's new in 1.1.0 (2027-01-01)
+
+- Complete **SkyLark** rebrand and **Community Edition · Permanently Free** identity everywhere.
+- New **About & Updates** page (`/admin/update`): GitHub update check, changelog viewer, system health & security checklist.
+- Automatic upgrade migration for existing installations.
+- Security hardening across installer, sessions, FTP / database / file-manager ownership checks, input validation and HTTP client.
+- Rewritten multilingual README, full API integration guide and development guide.
+- Bug fixes: installer redirect, blank API key on node edit, panel failure handling, traffic period marker reset, settings form structure and more.
+
+See [CHANGELOG.md](CHANGELOG.md) for the full release notes.
+
+---
+
+## 🚀 Quick Start
 
 ```bash
-# 1. 上传代码到服务器（站点根指向 public/，或整个项目放根目录均可）
-# 2. 确保 storage/ 目录可写
-# 3. 浏览器访问 /install.php 完成安装向导：
-#      - 环境检测 → 选择 MySQL 或 SQLite（可自动建库）→ 创建管理员
-# 4. 安装完成后删除 public/install.php
-# 5. 登录 /login?role=admin，添加第一台宝塔节点并「测试连接」
+# 1. Upload the code to your server
+#    - Recommended: point the site document root to public/
+#    - Alternative: place the whole project under the document root
+# 2. Make sure storage/ (and project root when installing) is writable
+# 3. Open /install.php in your browser:
+#      environment checks → choose MySQL or SQLite → create administrator
+# 4. For production, delete public/install.php after installation
+# 5. Sign in at /login?role=admin, add your first BT node and click "Test connection"
 ```
 
-**体验模式**：添加节点时主机地址填 `demo.local`（或节点代号以 `demo` 开头），系统启用内置演示宝塔，无需真实面板即可体验全部功能。
+**Demo mode** — enter `demo.local` as the host when adding a node (or start the node code with `demo`) to activate the built-in demo BT Panel. No real panel is required to explore every feature.
 
-### 计划任务（必须配置）
+### Scheduled tasks (required)
 
-监控任务是「空间 / 流量超限自动暂停、到期自动暂停」生效的前提。宝塔计划任务每 10 分钟执行：
+Monitoring drives quota auto-suspension and expiry auto-suspension. Run every 10 minutes from BT Panel cron:
 
 ```bash
-curl -s "https://你的域名/cron.php?token=监控Token&task=all"
+curl -s "https://your-domain/cron.php?token=YOUR_MONITOR_TOKEN&task=all"
 ```
 
-兼容旧 MNBT 监控链接，原计划任务可无缝替换（`jk.php?my=API密钥&gn=web|sql|fh|fhq`）。
+Legacy MNBT monitoring URLs are also supported: `/jk.php?my=API_KEY&gn=web|sql|fh|fhq`.
 
-### 环境要求
+### Requirements
 
-- PHP **8.1+**，扩展：`pdo_mysql` 或 `pdo_sqlite`、`mbstring`、`openssl`、`curl`、`fileinfo`、`zip`
-- MySQL **5.5+** / MariaDB **10.4+**（推荐 5.7+/8.0），或直接使用 SQLite
-- 宝塔面板 7.x / 8.x / 9.x（已开启 API 接口）
+- PHP **8.1+** with extensions: `pdo_mysql` or `pdo_sqlite`, `mbstring`, `openssl`, `curl`, `fileinfo`, `zip`
+- MySQL **5.5+** / MariaDB **10.4+** (5.7+ / 8.0 recommended) or SQLite
+- BT Panel 7.x / 8.x / 9.x with the API interface enabled
 
-## 🔗 财务系统对接
+---
 
-接口与 MNBT V1.79 完全兼容，鉴权方式与返回结构一致（`{"code":200,"msg":"..."}`）：
+## 🔗 Billing System Integration
 
-| 财务系统配置项 | 填写值 |
+The API is fully compatible with MNBT V1.79 — same authentication flow and response format (`{"code":200,"msg":"..."}`):
+
+| Billing field | Value |
 |---|---|
-| 服务器模块 | 梦奈宝塔对接模块（原插件直接使用） |
-| IP 地址 / 服务器编号 | 节点代号（后台「宝塔节点」中查看） |
-| 用户名 / 哈希密码 | 节点调用密钥 |
-| 密码 | 全局 API 密钥（系统设置 → API） |
+| Server module | MNBT / BT Panel module (use the original plugin as-is) |
+| IP address / server ID | Node code (`mn_bh`) shown in Admin → BT Nodes |
+| Username / hashed password | Node integration key (`mn_keye`) |
+| Password | Global API key (`mn_key`) from Settings → API |
+| Plugin version | `mn_vs = 16` |
 
-后台「对接文档」页提供所有参数一键复制、接口列表、curl 示例与实时 API 调用日志。
+Admin → **Integration** provides one-click copy for all parameters, the endpoint list, curl examples and live API call logs.
 
 <details>
-<summary><b>接口清单（POST /api/api.php?gn=...）</b></summary>
+<summary><b>Endpoint list (POST /api/api.php?gn=...)</b></summary>
 
-| gn | 功能 | 
+| gn | Action |
 |---|---|
-| `cfif` | 连接测试 |
-| `kt` | 开通主机（自动建站 + FTP + 数据库 + 配额） |
-| `zt` / `jc` | 暂停 / 解除暂停 |
-| `xf` | 续费（到期自动恢复） |
-| `tz` | 删除主机（清理宝塔站点） |
-| `czmm` | 重置密码（同步 FTP 与面板） |
-| `zjmode` | 修改配额 / PHP 版本 |
-| `info` | 查询主机状态与用量（扩展接口） |
+| `cfif` | Connection test |
+| `kt` | Create hosting (site + FTP + database + quota) |
+| `zt` / `jc` | Suspend / unsuspend |
+| `xf` | Renew (auto-resumes expired hosting) |
+| `tz` | Terminate (removes BT site) |
+| `czmm` | Reset password (FTP + client panel) |
+| `zjmode` | Update quota / PHP version |
+| `info` | Query hosting status and usage (extension) |
 
 </details>
 
-## 🗄️ 数据库二选一
+Full parameter tables, response examples, error codes and signature details: **[docs/API.md](docs/API.md)** (Chinese: [docs/API.zh-CN.md](docs/API.zh-CN.md)).
+
+---
+
+## 🗄️ Database Options
 
 ```dotenv
-# MySQL（生产推荐）：安装向导会自动建库、校验版本
+# MySQL (recommended for production): the installer creates the database and checks the version
 DB_DRIVER=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
@@ -93,49 +134,93 @@ DB_DATABASE=skylark_host
 DB_USERNAME=root
 DB_PASSWORD=***
 
-# SQLite（小型部署 / 体验）
+# SQLite (small deployments / demos)
 DB_DRIVER=sqlite
 DB_DATABASE=/path/to/storage/data.sqlite
 ```
 
-完整配置示例见 [.env.mysql.example](.env.mysql.example)。
+Additional options (see `.env.example`):
 
-## 📁 目录结构
+```dotenv
+TRUST_PROXY=false      # trust X-Forwarded-* headers only behind a trusted reverse proxy
+BT_SSL_VERIFY=false    # verify BT Panel HTTPS certificates when true
+```
+
+---
+
+## 🔄 Update Checker
+
+Open **Admin → About & Updates** (`/admin/update`) to:
+
+- see current version, edition, last maintenance date, team and repository;
+- check GitHub for the latest `VERSION`, release, tag and commit (cached 6 hours, manual re-check available);
+- review the in-panel `CHANGELOG.md`;
+- run a built-in health & security checklist.
+
+Updating manually: back up `.env` and `storage/`, replace application files with the new release, keep `.env` and `storage/`, then reload. The migration runs automatically on the first request.
+
+---
+
+## 📁 Project Structure
 
 ```
 ├── app/
-│   ├── Core/          # 微内核（Router/DB/View/Auth/CSRF/Crypto/Settings…）
-│   ├── Controllers/   # Admin / User / Api 三端控制器
-│   ├── Models/        # 数据模型
-│   ├── Services/      # 宝塔 API 客户端、主机开通、资源监控
-│   └── Views/         # M3 模板（layouts / admin / user / errors）
-├── public/            # 入口与静态资源（api/api.php 兼容 MNBT）
+│   ├── Core/          # Micro-kernel (Router / DB / View / Auth / CSRF / Crypto / Settings …)
+│   ├── Controllers/   # Admin / User / Api controllers
+│   ├── Models/        # Data models
+│   ├── Services/      # BT Panel client, HostingService, UsageMonitor, UpdateChecker
+│   ├── Views/         # Material Design 3 templates
+│   └── Lang/          # en (default) / zh-CN language packs
+├── public/            # Entry point and static assets (api/api.php for MNBT)
 ├── database/          # schema.mysql.sql / schema.sqlite.sql
-├── integrations/      # 魔方财务对接插件存档
-└── storage/           # 运行时数据（需可写）
+├── docs/              # API and development documentation
+├── integrations/      # Billing integration reference module
+├── tests/             # Offline & HTTP smoke test suites
+├── storage/           # Runtime data (must be writable, protected by .htaccess)
+├── CHANGELOG.md       # Release notes
+└── VERSION            # Current version (used by update checker)
 ```
 
-## 🛡️ 与 MNBT 的差异
+---
 
-| | MNBT | 霄鸾 SkyLark |
+## 📚 Documentation
+
+- [CHANGELOG.md](CHANGELOG.md) — release notes
+- [docs/API.md](docs/API.md) — API integration guide (English)
+- [docs/API.zh-CN.md](docs/API.zh-CN.md) — API 对接文档（中文）
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — developer guide (English)
+- [docs/DEVELOPMENT.zh-CN.md](docs/DEVELOPMENT.zh-CN.md) — 开发文档（中文）
+- [docs/QA-REPORT.md](docs/QA-REPORT.md) — 1.1.0 self-check & test report
+
+---
+
+## 🛡️ Differences from MNBT
+
+| | MNBT | SkyLark Host |
 |---|---|---|
-| PHP 要求 | 5.x 时代混合写法 | 严格类型 PHP 8.1+ |
-| SQL | 字符串拼接（注入风险） | 全量 PDO 预处理 |
-| 密码 | 明文存储 | bcrypt + AES-256-GCM |
-| 界面 | Bootstrap 3 旧后台 | Material Design 3，深浅色主题 |
-| 数据库 | 仅 MySQL | MySQL / SQLite 二选一 |
-| 对接插件 | 随系统分发 | 接口兼容，插件原样可用 |
+| PHP requirement | PHP 5.x mixed style | Strict typed PHP 8.1+ |
+| SQL | String concatenation | Parameterized PDO everywhere |
+| Passwords | Plain text | bcrypt + AES-256-GCM |
+| UI | Bootstrap 3 admin | Material Design 3, light / dark themes |
+| Database | MySQL only | MySQL / SQLite |
+| Updates | Manual | In-panel update checker + health check |
+| Billing plugins | Bundled | API compatible, original plugins work as-is |
 
-## ☕ 赞助
+---
 
-如果这个项目对你有帮助，欢迎请作者喝杯咖啡：
+## 🧪 Testing
 
-<p align="center">
-  <a href="https://ifdian.net/a/singapore"><img src="https://img.shields.io/badge/💰-爱发电赞助-FF4E9B?style=for-the-badge&logo=github-sponsors" alt="爱发电赞助"></a>
-</p>
+```bash
+# Offline unit/integration suite (SQLite + demo BT node)
+php tests/run.php
 
-👉 **[ifdian.net/a/singapore](https://ifdian.net/a/singapore)**
+# HTTP smoke test against a fresh copy served by PHP built-in server
+php -S 127.0.0.1:8123 -t public public/router.php
+php tests/http_smoke.php http://127.0.0.1:8123 storage/data.sqlite
+```
 
-## 📄 许可
+---
 
-MIT
+## 📄 License
+
+MIT License · Community Edition, permanently free · Developed by **Xiaobocm** · Last maintained **2027-01-01**.

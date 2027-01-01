@@ -118,6 +118,9 @@ final class ClientController
         if ($existing !== null && (int) $existing['id'] !== (int) $client['id']) {
             Validator::fail(['username' => '该登录账号已存在'], '/admin/clients/' . $client['id'] . '/edit');
         }
+        if ($data['username'] !== $client['username'] && Hosting::findByUsername($data['username']) !== null) {
+            Validator::fail(['username' => '该账号已被主机占用，不能改为该账号'], '/admin/clients/' . $client['id'] . '/edit');
+        }
         $update = [
             'username' => $data['username'],
             'name' => $data['name'],
@@ -128,6 +131,9 @@ final class ClientController
         ];
         $password = (string) $request->input('password', '');
         if ($password !== '') {
+            if (mb_strlen($password) < 6 || mb_strlen($password) > 64) {
+                Validator::fail(['password' => '登录密码长度需为 6-64 位'], '/admin/clients/' . $client['id'] . '/edit');
+            }
             $update['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
         }
         Client::update((int) $client['id'], $update);
@@ -158,8 +164,8 @@ final class ClientController
             Response::redirect('/admin/clients');
         }
         $password = (string) $request->input('new_password', '');
-        if (mb_strlen($password) < 6) {
-            flash_message('error', '密码长度不能少于 6 位');
+        if (mb_strlen($password) < 6 || mb_strlen($password) > 64) {
+            flash_message('error', '密码长度需为 6-64 位');
             Response::redirect('/admin/clients/' . $client['id']);
         }
         Client::update((int) $client['id'], ['password_hash' => password_hash($password, PASSWORD_DEFAULT)]);
@@ -192,7 +198,7 @@ final class ClientController
             'name' => trim((string) $request->input('name', '')),
             'email' => trim((string) $request->input('email', '')),
             'phone' => trim((string) $request->input('phone', '')),
-            'status' => $request->boolean('status', true) ? 1 : 0,
+            'status' => $request->boolean('status', false) ? 1 : 0,
             'note' => trim((string) $request->input('note', '')),
         ];
     }
@@ -206,9 +212,16 @@ final class ClientController
             'phone' => 'max:32',
             'note' => 'max:255',
         ];
+        if ($data['email'] !== '') {
+            $rules['email'] = 'max:128|email';
+        }
         $errors = Validator::validate($data, $rules);
-        if ($existing === null && mb_strlen((string) ($_POST['password'] ?? '')) < 6) {
+        $password = (string) ($_POST['password'] ?? '');
+        if ($existing === null && mb_strlen($password) < 6) {
             $errors['password'] = '登录密码长度不能少于 6 位';
+        }
+        if ($password !== '' && (mb_strlen($password) < 6 || mb_strlen($password) > 64)) {
+            $errors['password'] = '登录密码长度需为 6-64 位';
         }
         return $errors;
     }

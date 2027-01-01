@@ -122,7 +122,7 @@ final class PlanController
             'cycle' => in_array($request->input('cycle'), ['month', 'quarter', 'year'], true) ? (string) $request->input('cycle') : 'month',
             'description' => trim((string) $request->input('description', '')),
             'features' => trim((string) $request->input('features', '')),
-            'status' => $request->boolean('status', true) ? 1 : 0,
+            'status' => $request->boolean('status', false) ? 1 : 0,
             'sort' => $request->integer('sort', 0),
         ];
     }
@@ -136,9 +136,18 @@ final class PlanController
             'traffic_gb' => 'required|integer',
             'domain_limit' => 'required|integer',
             'description' => 'max:255',
+            'php_version' => 'max:16',
+            'features' => 'max:5000',
+            'cycle' => 'in:month,quarter,year',
         ]);
         if ($data['price'] < 0) {
             $errors['price'] = '价格不能为负数';
+        }
+        if ($data['web_mb'] < 1 || $data['db_mb'] < 1 || $data['traffic_gb'] < 1 || $data['domain_limit'] < 0) {
+            $errors['web_mb'] = '配额需为正整数（域名数量可为 0 表示不限制）';
+        }
+        if ($data['php_version'] !== '' && !preg_match('/^[0-9]{1,2}\.[0-9]{1,2}$/', $data['php_version'])) {
+            $errors['php_version'] = 'PHP 版本格式不正确';
         }
         return $errors;
     }

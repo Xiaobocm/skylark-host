@@ -24,18 +24,21 @@ final class Database
 
         if ($driver === 'sqlite') {
             $database = $config['database'] ?? ':memory:';
+            if ($database !== ':memory:' && !is_dir(dirname($database))) {
+                @mkdir(dirname($database), 0775, true);
+            }
             $dsn = 'sqlite:' . $database;
-            self::$pdo = new PDO($dsn, null, null, $options);
+            self::$pdo = new PDO($dsn, null, null, $options + [PDO::ATTR_TIMEOUT => 5]);
             self::$pdo->exec('PRAGMA foreign_keys = ON');
             self::$pdo->exec('PRAGMA journal_mode = WAL');
         } else {
             $host = $config['host'] ?? '127.0.0.1';
-            $port = $config['port'] ?? 3306;
+            $port = (int) ($config['port'] ?? 3306);
             $database = $config['database'] ?? '';
             $username = $config['username'] ?? '';
             $password = $config['password'] ?? '';
             $dsn = "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
-            self::$pdo = new PDO($dsn, $username, $password, $options);
+            self::$pdo = new PDO($dsn, $username, $password, $options + [PDO::ATTR_TIMEOUT => 5]);
             self::$pdo->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
         }
 
@@ -92,6 +95,13 @@ final class Database
     public static function insert(string $table, array $data): int
     {
         $columns = array_keys($data);
+        self::assertIdentifier($table);
+        foreach ($columns as $column) {
+            self::assertIdentifier($column);
+        }
+        if ($columns === []) {
+            throw new RuntimeException('Insert data cannot be empty.');
+        }
         $placeholders = implode(', ', array_fill(0, count($columns), '?'));
         $quoted = implode(', ', array_map(static fn (string $column): string => "`{$column}`", $columns));
         $sql = "INSERT INTO `{$table}` ({$quoted}) VALUES ({$placeholders})";
@@ -101,6 +111,13 @@ final class Database
 
     public static function update(string $table, array $data, string $where, array $whereParams = []): int
     {
+        self::assertIdentifier($table);
+        if ($data === []) {
+            return 0;
+        }
+        foreach (array_keys($data) as $column) {
+            self::assertIdentifier($column);
+        }
         $sets = implode(', ', array_map(static fn (string $column): string => "`{$column}` = ?", array_keys($data)));
         $sql = "UPDATE `{$table}` SET {$sets} WHERE {$where}";
         return self::execute($sql, array_merge(array_values($data), $whereParams));
@@ -108,7 +125,15 @@ final class Database
 
     public static function delete(string $table, string $where, array $params = []): int
     {
+        self::assertIdentifier($table);
         return self::execute("DELETE FROM `{$table}` WHERE {$where}", $params);
+    }
+
+    private static function assertIdentifier(string $name): void
+    {
+        if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name)) {
+            throw new RuntimeException('Invalid database identifier: ' . $name);
+        }
     }
 
     public static function transaction(callable $callback): mixed

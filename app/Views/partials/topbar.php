@@ -85,6 +85,7 @@ if ($mode === 'admin') {
                     </div>
                     <a class="dropdown-item" href="<?= url('/admin/settings') ?>"><?= icon('settings', 15) ?> 系统设置</a>
                     <a class="dropdown-item" href="<?= url('/admin/integration') ?>"><?= icon('key', 15) ?> 对接文档</a>
+                    <a class="dropdown-item" href="<?= url('/admin/update') ?>"><?= icon('download', 15) ?> <?= t('nav.update') ?></a>
                     <div class="dropdown-divider"></div>
                     <form action="<?= url('/logout') ?>" method="post">
                         <?= csrf_field() ?>

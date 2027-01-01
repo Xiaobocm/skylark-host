@@ -1,4 +1,4 @@
--- Skyline Host 数据库结构（MySQL 5.7+ / 8.0）
+-- SkyLark Host 数据库结构（MySQL 5.7+ / 8.0）
 -- 所有表使用 sky_ 前缀，字符集 utf8mb4
 
 SET NAMES utf8mb4;
@@ -211,9 +211,9 @@ CREATE TABLE IF NOT EXISTS `sky_jobs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `sky_settings` (`skey`, `svalue`) VALUES
-('site_name', 'Skyline 云主机'),
-('site_tagline', '基于宝塔面板的现代化虚拟主机管理平台'),
-('footer_text', 'Skyline Host · 让每一台服务器都值得被认真托管'),
+('site_name', '霄鸾 SkyLark 云主机'),
+('site_tagline', '基于宝塔面板的现代化虚拟主机管理平台 · 社区版永久免费'),
+('footer_text', 'SkyLark Host · 让每一台服务器都值得被认真托管'),
 ('site_url', ''),
 ('support_contact', ''),
 ('panel_announcement', ''),
@@ -228,7 +228,9 @@ INSERT INTO `sky_settings` (`skey`, `svalue`) VALUES
 ('default_theme', 'light'),
 ('provisioning_domain_suffix', ''),
 ('usage_last_run_at', ''),
-('version', '1.0.0')
+('edition', 'community'),
+('app_version', '1.1.0'),
+('version', '1.1.0')
 ON DUPLICATE KEY UPDATE `svalue` = VALUES(`svalue`);
 
 INSERT INTO `sky_jobs` (`name`, `last_status`, `run_count`) VALUES

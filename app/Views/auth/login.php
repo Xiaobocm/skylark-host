@@ -22,8 +22,7 @@ $contact = setting('support_contact', '');
                 <?= t('brand.tagline') ?>
             </div>
             <p class="auth-lead">
-                多宝塔节点统一纳管 · 主机全生命周期自动化 · 资源用量实时监控<br>
-                兼容魔方财务 / ProKVM 的 MNBT 对接接口
+                <?= t('auth.lead') ?>
             </p>
 
             <div class="auth-features">
@@ -46,11 +45,14 @@ $contact = setting('support_contact', '');
             </div>
 
             <div class="auth-legal">
-                <div style="margin-bottom:6px;"><span class="badge badge-brand"><?= t('brand.edition.open') ?> v<?= e(\App\Core\App::VERSION) ?></span></div>
+                <div style="margin-bottom:6px;">
+                    <span class="badge badge-brand"><?= t('brand.edition.open') ?> v<?= e(\App\Core\App::VERSION) ?></span>
+                    <span class="badge badge-success"><?= t('brand.free') ?></span>
+                </div>
                 <?= t('brand.sponsor.project') ?><br>
+                <?= t('brand.release_date', ['date' => \App\Core\App::RELEASE_DATE]) ?> · <?= t('brand.team', ['team' => \App\Core\App::TEAM]) ?><br>
                 <?= t('brand.upgrade', ['version' => \App\Core\App::VERSION]) ?><br>
-                <a href="https://github.com/Xiaobocm/skylark-host" target="_blank" rel="noopener">GitHub</a>
-                · <a href="https://ifdian.net/a/singapore" target="_blank" rel="noopener">赞助 / Sponsor</a>
+                <a href="<?= e(\App\Core\App::REPOSITORY) ?>" target="_blank" rel="noopener"><?= t('brand.repo') ?></a>
             </div>
         </div>
 

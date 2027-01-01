@@ -66,9 +66,18 @@ if (App::isInstalled()) {
         'username' => Env::get('DB_USERNAME', ''),
         'password' => Env::get('DB_PASSWORD', ''),
     ]);
+    App::migrate();
 }
 
 if (PHP_SAPI !== 'cli') {
+    // 基础安全响应头（Apache 下 .htaccess 也会设置，Nginx / 内置服务器依赖这里）
+    if (!headers_sent()) {
+        header('X-Content-Type-Options: nosniff');
+        header('X-Frame-Options: SAMEORIGIN');
+        header('Referrer-Policy: strict-origin-when-cross-origin');
+        header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+        header('X-Permitted-Cross-Domain-Policies: none');
+    }
     Session::start();
     \App\Core\Lang::locale();
 }

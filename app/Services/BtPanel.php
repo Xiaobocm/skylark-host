@@ -499,10 +499,11 @@ final class BtPanel
 
         $attempt = 0;
         $lastError = '';
+        $verifyTls = \App\Core\Env::bool('BT_SSL_VERIFY', false);
         while ($attempt < 2) {
             $attempt++;
             $ch = curl_init();
-            curl_setopt_array($ch, [
+            $curlOptions = [
                 CURLOPT_URL => $url,
                 CURLOPT_POST => true,
                 CURLOPT_POSTFIELDS => $isMultipart ? $data : http_build_query($data),
@@ -512,12 +513,17 @@ final class BtPanel
                 CURLOPT_CONNECTTIMEOUT => 10,
                 CURLOPT_COOKIEJAR => $this->cookieFile,
                 CURLOPT_COOKIEFILE => $this->cookieFile,
-                CURLOPT_SSL_VERIFYPEER => false,
-                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_SSL_VERIFYPEER => $verifyTls,
+                CURLOPT_SSL_VERIFYHOST => $verifyTls ? 2 : 0,
                 CURLOPT_FOLLOWLOCATION => true,
                 CURLOPT_MAXREDIRS => 3,
                 CURLOPT_USERAGENT => 'SkyLarkHost/' . \App\Core\App::VERSION,
-            ]);
+            ];
+            if (defined('CURLPROTO_HTTP') && defined('CURLPROTO_HTTPS')) {
+                $curlOptions[CURLOPT_PROTOCOLS] = CURLPROTO_HTTP | CURLPROTO_HTTPS;
+                $curlOptions[CURLOPT_REDIR_PROTOCOLS] = CURLPROTO_HTTP | CURLPROTO_HTTPS;
+            }
+            curl_setopt_array($ch, $curlOptions);
             $raw = curl_exec($ch);
             $error = curl_error($ch);
             $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);

@@ -7,7 +7,11 @@ final class Response
 {
     public static function redirect(string $to, int $status = 302): never
     {
-        header('Location: ' . url($to), true, $status);
+        $location = url($to);
+        if (preg_match('/[\r\n]/', $location)) {
+            $location = url('/');
+        }
+        header('Location: ' . $location, true, $status);
         exit;
     }
 

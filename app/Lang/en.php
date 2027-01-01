@@ -1,5 +1,5 @@
 <?php
-/** English language pack */
+/** English language pack (default) */
 
 return [
     // Brand / version
@@ -7,10 +7,15 @@ return [
     'brand.sub' => 'HOST CONTROL',
     'brand.client.sub' => 'CLIENT AREA',
     'brand.tagline' => 'Turn every BT Panel into sellable cloud hosting',
-    'brand.edition.open' => 'Open Source Edition',
-    'brand.sponsor.project' => 'A SinoFlare supported project',
-    'brand.upgrade' => 'Version :version (Open Source, completely free). Updates are available in the repository; for the Max edition contact support@sinoflare.com',
-    'brand.update.check' => 'Version :version · Check GitHub repo for updates',
+    'brand.edition.open' => 'Community Edition',
+    'brand.edition' => 'Community Edition · Permanently Free',
+    'brand.free' => 'Permanently free & open source',
+    'brand.sponsor.project' => 'Community Edition · permanently free for everyone',
+    'brand.upgrade' => 'Version :version (Community Edition, permanently free). Updates and changelog are available in the repository.',
+    'brand.update.check' => 'Version :version · Check for updates',
+    'brand.release_date' => 'Last maintained :date',
+    'brand.team' => 'Developed by :team',
+    'brand.repo' => 'GitHub Repository',
 
     // Common
     'common.login' => 'Sign in',
@@ -59,6 +64,7 @@ return [
     'user.current_plan' => 'Current plan',
     'user.group.plan' => 'Current plan',
     'auth.contact' => 'Need help? Contact your provider: :contact',
+    'auth.lead' => 'Multi-node BT Panel management · Full hosting lifecycle automation · Real-time resource monitoring<br>Drop-in MNBT API compatible with MoFang Billing & ProKVM',
 
     // Login features
     'auth.feature.servers' => 'Multi-node BT Panel management for Linux & Windows',
@@ -89,6 +95,7 @@ return [
     'nav.integration' => 'Integration',
     'nav.logs' => 'Audit Logs',
     'nav.settings' => 'Settings',
+    'nav.update' => 'About & Updates',
     'nav.user.overview' => 'Console',
     'nav.site' => 'Website Settings',
     'nav.domains' => 'Domains',
@@ -104,5 +111,29 @@ return [
     'role.client' => 'Client',
 
     // Footer
-    'footer.project' => ':name · :edition · free & open source',
+    'footer.project' => ':name · :edition · v:version · permanently free',
+
+    // About & Updates
+    'update.title' => 'About & Updates',
+    'update.sub' => 'Version information, update check, health check and release notes',
+    'update.edition' => 'Edition',
+    'update.current' => 'Current version',
+    'update.latest' => 'Latest version',
+    'update.release_date' => 'Last maintained',
+    'update.team' => 'Development team',
+    'update.repo' => 'Repository',
+    'update.status' => 'Update status',
+    'update.uptodate' => 'You are running the latest version.',
+    'update.available' => 'A new version :version is available.',
+    'update.error' => 'Update check failed',
+    'update.not_checked' => 'Not checked yet',
+    'update.check_now' => 'Check for updates',
+    'update.last_check' => 'Last checked',
+    'update.remote_info' => 'Remote release info',
+    'update.visit_release' => 'Open release page',
+    'update.changelog' => 'Release notes (CHANGELOG)',
+    'update.health' => 'System health & security check',
+    'update.free' => 'Community Edition · Permanently free · Open source (MIT)',
+    'update.version_source' => 'Local VERSION file',
+    'update.commit' => 'Latest commit',
 ];

@@ -32,11 +32,11 @@ final class SettingController
     {
         Csrf::require();
         Settings::setMany([
-            'site_name' => trim((string) $request->input('site_name', 'SkyLark')),
-            'site_tagline' => trim((string) $request->input('site_tagline', '')),
-            'footer_text' => trim((string) $request->input('footer_text', '')),
-            'support_contact' => trim((string) $request->input('support_contact', '')),
-            'panel_announcement' => trim((string) $request->input('panel_announcement', '')),
+            'site_name' => mb_substr(trim((string) $request->input('site_name', 'SkyLark')), 0, 64) ?: 'SkyLark',
+            'site_tagline' => mb_substr(trim((string) $request->input('site_tagline', '')), 0, 191),
+            'footer_text' => mb_substr(trim((string) $request->input('footer_text', '')), 0, 191),
+            'support_contact' => mb_substr(trim((string) $request->input('support_contact', '')), 0, 128),
+            'panel_announcement' => mb_substr(trim((string) $request->input('panel_announcement', '')), 0, 2000),
             'default_theme' => $request->input('default_theme') === 'dark' ? 'dark' : 'light',
         ]);
         Audit::log('settings.general', '更新站点设置');
@@ -47,11 +47,26 @@ final class SettingController
     public function saveApi(Request $request): void
     {
         Csrf::require();
+        $apiKey = trim((string) $request->input('api_key', ''));
+        $whitelistRaw = trim((string) $request->input('api_ip_whitelist', ''));
+        $whitelist = [];
+        foreach (array_filter(array_map('trim', preg_split('/[\s,]+/', $whitelistRaw) ?: [])) as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
+                flash_message('error', 'IP 白名单包含无效 IP：' . $ip);
+                Response::redirect('/admin/settings?tab=api');
+            }
+            $whitelist[] = $ip;
+        }
+        $cronToken = trim((string) $request->input('cron_token', ''));
+        if ($cronToken !== '' && !preg_match('/^[A-Za-z0-9_\-]{8,128}$/', $cronToken)) {
+            flash_message('error', '监控 Token 需为 8-128 位字母、数字、下划线或短横线');
+            Response::redirect('/admin/settings?tab=api');
+        }
         Settings::setMany([
             'api_enabled' => $request->boolean('api_enabled') ? '1' : '0',
-            'api_key' => trim((string) $request->input('api_key', '')),
-            'api_ip_whitelist' => trim((string) $request->input('api_ip_whitelist', '')),
-            'cron_token' => trim((string) $request->input('cron_token', '')),
+            'api_key' => mb_substr($apiKey, 0, 128),
+            'api_ip_whitelist' => implode("\n", $whitelist),
+            'cron_token' => $cronToken,
         ]);
         Audit::log('settings.api', '更新 API 设置');
         flash_message('success', 'API 设置已保存');
@@ -61,11 +76,26 @@ final class SettingController
     public function saveProvisioning(Request $request): void
     {
         Csrf::require();
+        $defaultPhp = trim((string) $request->input('default_php', '8.2'));
+        if (!preg_match('/^[0-9]{1,2}\.[0-9]{1,2}$/', $defaultPhp)) {
+            flash_message('error', '默认 PHP 版本格式不正确');
+            Response::redirect('/admin/settings?tab=provisioning');
+        }
+        $versions = array_values(array_filter(array_map('trim', explode(',', (string) $request->input('php_versions', '')))));
+        $versions = array_values(array_unique(array_filter($versions, static fn ($v) => (bool) preg_match('/^[0-9]{1,2}\.[0-9]{1,2}$/', $v))));
+        if ($versions === []) {
+            $versions = ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4'];
+        }
+        $phpmyadmin = trim((string) $request->input('phpmyadmin_url', ''));
+        if ($phpmyadmin !== '' && !preg_match('#^https?://#i', $phpmyadmin)) {
+            flash_message('error', 'phpMyAdmin 地址必须以 http:// 或 https:// 开头');
+            Response::redirect('/admin/settings?tab=provisioning');
+        }
         Settings::setMany([
-            'default_php' => trim((string) $request->input('default_php', '8.2')),
-            'php_versions' => trim((string) $request->input('php_versions', '7.4,8.0,8.1,8.2,8.3')),
-            'expiry_notice_days' => max(1, $request->integer('expiry_notice_days', 7)),
-            'phpmyadmin_url' => trim((string) $request->input('phpmyadmin_url', '')),
+            'default_php' => $defaultPhp,
+            'php_versions' => implode(',', $versions),
+            'expiry_notice_days' => min(365, max(1, $request->integer('expiry_notice_days', 7))),
+            'phpmyadmin_url' => mb_substr($phpmyadmin, 0, 255),
         ]);
         Audit::log('settings.provisioning', '更新开通设置');
         flash_message('success', '开通设置已保存');
@@ -87,6 +117,10 @@ final class SettingController
     {
         Csrf::require();
         $key = 'sky_' . random_str(40);
+        $token = Settings::get('cron_token', '');
+        if ($token === '') {
+            Settings::set('cron_token', random_str(32));
+        }
         Settings::set('api_key', $key);
         Audit::log('settings.api_key', '重新生成 API 密钥');
         flash_message('success', '新的 API 密钥已生成，请同步更新财务系统配置');

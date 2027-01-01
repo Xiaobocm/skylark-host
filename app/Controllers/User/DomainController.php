@@ -35,7 +35,7 @@ final class DomainController extends BaseController
         $domain = (string) preg_replace('#^https?://#i', '', $domain);
         $domain = rtrim($domain, '/');
         try {
-            if (!HostingService::isDomain($domain)) {
+            if (!HostingService::isDomain($domain) || mb_strlen($domain) > 191) {
                 throw new ServiceException('请输入正确的域名，例如 example.com');
             }
             $limit = (int) $this->hosting['domain_limit'];
@@ -116,7 +116,9 @@ final class DomainController extends BaseController
             $existing = Domain::forHosting((int) $this->hosting['id']);
             $existingNames = array_column($existing, 'domain');
             foreach (array_diff($names, $existingNames) as $name) {
-                Domain::add((int) $this->hosting['id'], $name, false);
+                if (Domain::findByDomain($name) === null && mb_strlen($name) <= 191) {
+                    Domain::add((int) $this->hosting['id'], $name, false);
+                }
             }
             flash_message('success', '域名已同步，共 ' . count($names) . ' 个');
         } catch (Throwable $e) {

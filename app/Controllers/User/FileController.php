@@ -93,6 +93,12 @@ final class FileController extends BaseController
         $path = $this->normalizePath((string) $request->input('path', ''), $base);
         $content = (string) $request->input('content', '');
         try {
+            if (!is_file_path($path)) {
+                throw new ServiceException('只能保存到文件');
+            }
+            if (strlen($content) > 2 * 1024 * 1024) {
+                throw new ServiceException('文件超过 2MB，请使用 FTP 上传');
+            }
             $panel = Panel::make($this->server());
             $result = $panel->saveFileBody($path, $content);
             if (!$result['ok']) {
@@ -133,9 +139,7 @@ final class FileController extends BaseController
         $name = trim((string) $request->input('name', ''));
         $kind = $request->input('kind') === 'dir' ? 'dir' : 'file';
         try {
-            if ($name === '' || str_contains($name, '/') || str_contains($name, '\\') || $name === '.' || $name === '..') {
-                throw new ServiceException('名称不合法');
-            }
+            $this->assertSafeName($name);
             $full = rtrim($path, '/') . '/' . $name;
             $panel = Panel::make($this->server());
             $result = $kind === 'dir' ? $panel->createDir($full) : $panel->createFile($full);
@@ -159,9 +163,7 @@ final class FileController extends BaseController
         $name = trim((string) $request->input('name', ''));
         $kind = $request->input('kind') === 'dir' ? 'dir' : 'file';
         try {
-            if ($name === '' || str_contains($name, '/') || str_contains($name, '\\')) {
-                throw new ServiceException('名称不合法');
-            }
+            $this->assertSafeName($name);
             $full = rtrim($path, '/') . '/' . $name;
             if ($full === $base) {
                 throw new ServiceException('不能删除站点根目录');
@@ -188,9 +190,8 @@ final class FileController extends BaseController
         $oldName = trim((string) $request->input('old_name', ''));
         $newName = trim((string) $request->input('new_name', ''));
         try {
-            if ($oldName === '' || $newName === '' || str_contains($newName, '/') || str_contains($newName, '\\')) {
-                throw new ServiceException('名称不合法');
-            }
+            $this->assertSafeName($oldName);
+            $this->assertSafeName($newName);
             $panel = Panel::make($this->server());
             $result = $panel->rename(rtrim($path, '/') . '/' . $oldName, rtrim($path, '/') . '/' . $newName);
             if (!$result['ok']) {
@@ -218,6 +219,13 @@ final class FileController extends BaseController
             if (($file['size'] ?? 0) > 200 * 1024 * 1024) {
                 throw new ServiceException('单个文件不能超过 200MB');
             }
+            $originalName = (string) ($file['name'] ?? '');
+            if (!mb_check_encoding($originalName, 'UTF-8')) {
+                $originalName = mb_scrub($originalName);
+            }
+            $safeName = basename(str_replace('\\', '/', $originalName));
+            $this->assertSafeName($safeName);
+            $file['name'] = $safeName;
             $panel = Panel::make($this->server());
             $result = $panel->upload($path, $file);
             if (!$result['ok']) {
@@ -239,6 +247,7 @@ final class FileController extends BaseController
         $path = $this->normalizePath((string) $request->input('path', $base), $base);
         $name = trim((string) $request->input('name', ''));
         try {
+            $this->assertSafeName($name);
             if (!str_ends_with(strtolower($name), '.zip')) {
                 throw new ServiceException('仅支持解压 zip 文件');
             }
@@ -263,11 +272,12 @@ final class FileController extends BaseController
         $path = $this->normalizePath((string) $request->input('path', $base), $base);
         $name = trim((string) $request->input('name', ''));
         try {
-            if ($name === '') {
-                throw new ServiceException('请选择要压缩的文件');
-            }
+            $this->assertSafeName($name);
             $panel = Panel::make($this->server());
             $zipName = $name . '.zip';
+            if (str_contains($zipName, '..')) {
+                throw new ServiceException('名称不合法');
+            }
             $result = $panel->zip($name, $zipName, $path);
             if (!$result['ok']) {
                 throw new ServiceException($result['msg']);
@@ -278,6 +288,15 @@ final class FileController extends BaseController
             flash_message('error', '压缩失败：' . $e->getMessage());
         }
         Response::redirect('/user/files?path=' . rawurlencode($path) . '&hosting=' . $this->hosting['id']);
+    }
+
+    private function assertSafeName(string $name): void
+    {
+        if ($name === '' || $name === '.' || $name === '..' || mb_strlen($name) > 255
+            || str_contains($name, '/') || str_contains($name, '\\') || str_contains($name, "\0")
+            || preg_match('/[\x00-\x1F\x7F]/', $name)) {
+            throw new ServiceException('名称不合法');
+        }
     }
 
     private function normalizedBase(): string
@@ -355,8 +374,10 @@ final class FileController extends BaseController
     }
 }
 
-function is_file_path(string $path): bool
-{
-    $name = basename($path);
-    return !str_contains($name, '.') ? false : (bool) preg_match('/\.[a-zA-Z0-9]{1,10}$/', $name);
+if (!function_exists(__NAMESPACE__ . '\\is_file_path')) {
+    function is_file_path(string $path): bool
+    {
+        $name = basename($path);
+        return !str_contains($name, '.') ? false : (bool) preg_match('/\.[a-zA-Z0-9]{1,10}$/', $name);
+    }
 }

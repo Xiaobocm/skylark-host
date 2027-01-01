@@ -144,8 +144,12 @@ final class UsageMonitor
                 $log = (string) ($result['data']['msg'] ?? '');
                 $lines = array_values(array_filter(array_map('trim', explode("\n", $log))));
                 $marker = (string) ($hosting['traffic_marker'] ?? '');
+                $storedPeriod = (string) ($hosting['traffic_period'] ?? '');
                 $startIndex = 0;
-                if ($marker !== '') {
+                if ($storedPeriod !== $period) {
+                    // 新的流量周期：从当前日志重新统计，避免沿用上月 marker
+                    $marker = '';
+                } elseif ($marker !== '') {
                     $found = array_search($marker, $lines, true);
                     $startIndex = $found === false ? 0 : $found + 1;
                 }
@@ -157,7 +161,6 @@ final class UsageMonitor
                 }
                 $addMb = $bytes / 1048576;
                 $used = (float) $hosting['traffic_used'];
-                $storedPeriod = (string) ($hosting['traffic_period'] ?? '');
                 if ($storedPeriod !== $period) {
                     $used = 0;
                 }

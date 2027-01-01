@@ -7,7 +7,7 @@ final class Lang
 {
     /** 支持的语言 */
     public const SUPPORTED = ['zh-CN', 'en'];
-    private const FALLBACK = 'zh-CN';
+    private const FALLBACK = 'en';
 
     private static ?string $locale = null;
     /** @var array<string, array<string,string>> */
@@ -39,6 +39,7 @@ final class Lang
             $accept = strtolower((string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''));
             $candidate = str_contains($accept, 'zh') ? 'zh-CN' : (str_contains($accept, 'en') ? 'en' : null);
         }
+        // 4) 默认英文（全球版）
         self::$locale = in_array($candidate, self::SUPPORTED, true) ? $candidate : self::FALLBACK;
         if (isset($_SESSION)) {
             $_SESSION['skylark_lang'] = self::$locale;

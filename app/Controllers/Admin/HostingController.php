@@ -101,11 +101,31 @@ final class HostingController
             'db_mb' => 'required|integer',
             'traffic_gb' => 'required|integer',
             'domain_limit' => 'required|integer',
-            'client_email' => 'max:128',
+            'client_email' => 'max:128|email',
             'remark' => 'max:255',
+            'php_version' => 'max:16',
         ]);
         if ($data['primary_domain'] !== '' && !HostingService::isDomain($data['primary_domain'])) {
             $errors['primary_domain'] = '域名格式不正确';
+        }
+        if ($data['primary_domain'] !== '' && mb_strlen($data['primary_domain']) > 191) {
+            $errors['primary_domain'] = '域名长度不能超过 191 个字符';
+        }
+        if ($data['php_version'] !== '' && !HostingService::isPhpVersion($data['php_version'])) {
+            $errors['php_version'] = 'PHP 版本格式不正确';
+        }
+        if ($data['expiry_date'] !== '') {
+            try {
+                HostingService::normalizeDate($data['expiry_date']);
+            } catch (Throwable) {
+                $errors['expiry_date'] = '到期日期格式不正确（YYYY-MM-DD）';
+            }
+        }
+        if ($data['client_id'] > 0 && Client::find($data['client_id']) === null) {
+            $errors['client_id'] = '选择的客户不存在';
+        }
+        if ($data['web_mb'] < 1 || $data['db_mb'] < 1 || $data['traffic_gb'] < 1 || $data['domain_limit'] < 0) {
+            $errors['web_mb'] = '配额需为正整数（域名数量可为 0 表示不限制）';
         }
         if ($errors !== []) {
             Validator::fail($errors, '/admin/hostings/create');
@@ -115,10 +135,22 @@ final class HostingController
             flash_message('success', '主机开通成功，站点已创建并同步到宝塔面板');
             Response::redirect('/admin/hostings/' . $result['hosting_id']);
         } catch (ServiceException $e) {
-            $_SESSION['_old'] = $_POST;
+            $_SESSION['_old'] = $this->safeOldInput();
             flash_message('error', $e->getMessage());
             Response::redirect('/admin/hostings/create');
+        } catch (Throwable $e) {
+            \App\Core\App::logError($e);
+            $_SESSION['_old'] = $this->safeOldInput();
+            flash_message('error', '开通失败：' . $e->getMessage());
+            Response::redirect('/admin/hostings/create');
         }
+    }
+
+    private function safeOldInput(): array
+    {
+        $old = $_POST;
+        unset($old['password'], $old['_token']);
+        return $old;
     }
 
     public function show(Request $request, array $params): void
@@ -209,20 +241,25 @@ final class HostingController
         if ($hosting === null) {
             Response::redirect('/admin/hostings');
         }
+        $data = [
+            'web_mb' => $request->integer('web_mb', (int) $hosting['web_mb']),
+            'db_mb' => $request->integer('db_mb', (int) $hosting['db_mb']),
+            'traffic_gb' => $request->integer('traffic_gb', (int) $hosting['traffic_gb']),
+            'domain_limit' => $request->integer('domain_limit', (int) $hosting['domain_limit']),
+            'php_version' => trim((string) $request->input('php_version', '')),
+        ];
+        if ($request->input('expiry_date') !== null) {
+            $data['expiry_date'] = trim((string) $request->input('expiry_date', ''));
+        }
+        if (min($data['web_mb'], $data['db_mb'], $data['traffic_gb']) < 0 || $data['domain_limit'] < 0) {
+            flash_message('error', '配额不能为负数');
+            Response::redirect('/admin/hostings/' . $hosting['id']);
+        }
         try {
-            HostingService::updateQuotas($hosting, [
-                'web_mb' => $request->input('web_mb'),
-                'db_mb' => $request->input('db_mb'),
-                'traffic_gb' => $request->input('traffic_gb'),
-                'domain_limit' => $request->input('domain_limit'),
-                'php_version' => $request->input('php_version'),
-            ]);
-            if ($request->input('expiry_date') !== null) {
-                $expiry = HostingService::normalizeDate($request->input('expiry_date'));
-                Hosting::update((int) $hosting['id'], ['expiry_date' => $expiry]);
-            }
+            HostingService::updateQuotas($hosting, $data);
             if ($request->input('remark') !== null) {
-                Hosting::update((int) $hosting['id'], ['remark' => trim((string) $request->input('remark'))]);
+                $remark = mb_substr(trim((string) $request->input('remark')), 0, 255);
+                Hosting::update((int) $hosting['id'], ['remark' => $remark]);
             }
             flash_message('success', '主机配置已更新');
         } catch (Throwable $e) {
@@ -273,7 +310,9 @@ final class HostingController
             $existing = Domain::forHosting((int) $hosting['id']);
             $existingNames = array_column($existing, 'domain');
             foreach (array_diff($names, $existingNames) as $name) {
-                Domain::add((int) $hosting['id'], $name, false);
+                if (Domain::findByDomain($name) === null && mb_strlen($name) <= 191) {
+                    Domain::add((int) $hosting['id'], $name, false);
+                }
             }
             foreach (array_diff($existingNames, $names) as $name) {
                 if ((int) ($existing[array_search($name, $existingNames, true)]['is_primary'] ?? 0) === 0) {

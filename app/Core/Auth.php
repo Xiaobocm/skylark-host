@@ -130,11 +130,21 @@ final class Auth
 
     public static function tooManyAttempts(string $guard, string $username): bool
     {
+        $since = date('Y-m-d H:i:s', time() - 900);
+        $ip = client_ip();
         $count = Database::value(
             "SELECT COUNT(*) FROM `sky_login_attempts` WHERE `guard` = ? AND `username` = ? AND `ip` = ? AND `success` = 0 AND `created_at` >= ?",
-            [$guard, $username, client_ip(), date('Y-m-d H:i:s', time() - 900)]
+            [$guard, $username, $ip, $since]
         );
-        return (int) $count >= 8;
+        if ((int) $count >= 8) {
+            return true;
+        }
+        // 同一 IP 对同一入口（admin / client）的总失败次数上限，防止更换用户名暴力枚举
+        $ipCount = Database::value(
+            "SELECT COUNT(*) FROM `sky_login_attempts` WHERE `guard` = ? AND `ip` = ? AND `success` = 0 AND `created_at` >= ?",
+            [$guard, $ip, $since]
+        );
+        return (int) $ipCount >= 30;
     }
 
     private static function recordAttempt(string $guard, string $username, bool $success): void

@@ -114,9 +114,11 @@ final class ServerController
         if ($existing !== null && (int) $existing['id'] !== (int) $server['id']) {
             Validator::fail(['code' => '该节点代号已被使用'], '/admin/servers/' . $server['id'] . '/edit');
         }
-        if ($request->input('call_key') !== null && $request->input('call_key') !== '') {
-            $data['call_key'] = strtolower(trim((string) $request->input('call_key')));
+        // 编辑时 API 密钥留空表示保持原值；调用密钥只能通过「重置密钥」生成
+        if ($data['api_key'] === '') {
+            unset($data['api_key']);
         }
+        unset($data['call_key']);
         Server::update((int) $server['id'], $data);
         Audit::log('server.update', '修改宝塔节点 ' . $server['name'], null, null, null, $server['code']);
         flash_message('success', '节点配置已保存');
@@ -217,6 +219,15 @@ final class ServerController
         $errors = Validator::validate($data, $rules);
         if ($data['port'] < 1 || $data['port'] > 65535) {
             $errors['port'] = '端口需在 1-65535 之间';
+        }
+        if ($data['host'] !== '' && !preg_match('/^[A-Za-z0-9._\-:\[\]]+$/', $data['host'])) {
+            $errors['host'] = '面板地址格式不正确（请填写 IP 或域名，不要包含协议、路径或空格）';
+        }
+        if ($data['default_php'] !== '' && !preg_match('/^[0-9]{1,2}\.[0-9]{1,2}$/', $data['default_php'])) {
+            $errors['default_php'] = '默认 PHP 版本格式不正确';
+        }
+        if (str_contains($data['site_root'], '..')) {
+            $errors['site_root'] = '网站根目录格式不正确';
         }
         return $errors;
     }

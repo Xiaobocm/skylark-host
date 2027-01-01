@@ -5,13 +5,13 @@ require __DIR__ . '/../app/bootstrap.php';
 $pdo = new PDO('mysql:host=127.0.0.1;port=3307;charset=utf8mb4', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 echo 'server: ', $pdo->query('SELECT VERSION()')->fetchColumn(), PHP_EOL;
 
-$pdo->exec('DROP DATABASE IF EXISTS skyline_host');
-$pdo->exec('CREATE DATABASE skyline_host DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+$pdo->exec('DROP DATABASE IF EXISTS skylark_host');
+$pdo->exec('CREATE DATABASE skylark_host DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
 echo 'database created', PHP_EOL;
 
 \App\Core\Database::connect([
     'driver' => 'mysql', 'host' => '127.0.0.1', 'port' => 3307,
-    'database' => 'skyline_host', 'username' => 'root', 'password' => '',
+    'database' => 'skylark_host', 'username' => 'root', 'password' => '',
 ]);
 
 $sql = file_get_contents(BASE_PATH . '/database/schema.mysql.sql');
@@ -27,7 +27,7 @@ echo "schema statements executed: $n", PHP_EOL;
 
 $tables = ['sky_settings','sky_admins','sky_clients','sky_servers','sky_plans','sky_hostings','sky_domains','sky_usage_snapshots','sky_audit_logs','sky_api_logs','sky_login_attempts','sky_jobs'];
 foreach ($tables as $t) {
-    $ok = \App\Core\Database::value("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='skyline_host' AND table_name='$t'");
+    $ok = \App\Core\Database::value("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='skylark_host' AND table_name='$t'");
     echo str_pad($t, 24), $ok ? 'OK' : 'MISSING!', PHP_EOL;
 }
 // 验证种子数据

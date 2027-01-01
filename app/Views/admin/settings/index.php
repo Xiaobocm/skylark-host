@@ -113,10 +113,7 @@ $cronUrl = app_url() . '/cron.php?token=' . e($settings['cron_token'] ?? '');
                 </div>
                 <div class="panel-foot" style="display:flex; gap:10px;">
                     <button class="btn btn-primary" type="submit"><?= icon('check', 16) ?> 保存 API 设置</button>
-                    <form action="<?= url('/admin/settings/api-key') ?>" method="post" data-confirm="重新生成后旧密钥立即失效，财务系统需同步更新。确定继续吗？" data-confirm-title="重新生成 API 密钥" data-confirm-button="确认生成">
-                        <?= csrf_field() ?>
-                        <button class="btn btn-ghost" type="submit"><?= icon('refresh', 15) ?> 重新生成密钥</button>
-                    </form>
+                    <button class="btn btn-ghost" type="submit" formaction="<?= url('/admin/settings/api-key') ?>" formmethod="post" onclick="return confirm('重新生成后旧密钥立即失效，财务系统需同步更新。确定继续吗？')"><?= icon('refresh', 15) ?> 重新生成密钥</button>
                 </div>
             </form>
         </div>
@@ -221,11 +218,13 @@ $cronUrl = app_url() . '/cron.php?token=' . e($settings['cron_token'] ?? '');
             <div class="panel-head"><div class="panel-head-copy"><div class="panel-title">运行环境</div></div></div>
             <div class="panel-body">
                 <div class="detail-list" style="grid-template-columns:1fr;">
-                    <div class="detail-item"><div class="label-text">面板版本</div><div class="value">SkyLark <?= e(\App\Core\App::VERSION) ?></div></div>
+                    <div class="detail-item"><div class="label-text">面板版本</div><div class="value">SkyLark <?= e(\App\Core\App::VERSION) ?> · <?= e(\App\Core\App::EDITION) ?></div></div>
+                    <div class="detail-item"><div class="label-text">最后维护日期</div><div class="value"><?= e(\App\Core\App::RELEASE_DATE) ?> · <?= e(\App\Core\App::TEAM) ?></div></div>
                     <div class="detail-item"><div class="label-text">PHP 版本</div><div class="value"><?= e(PHP_VERSION) ?></div></div>
                     <div class="detail-item"><div class="label-text">数据库</div><div class="value"><?= e(strtoupper(\App\Core\Database::driver())) ?></div></div>
                     <div class="detail-item"><div class="label-text">时区</div><div class="value"><?= e(date_default_timezone_get()) ?></div></div>
-                    <div class="detail-item" style="border-bottom:0;"><div class="label-text">服务器时间</div><div class="value"><?= e(now()) ?></div></div>
+                    <div class="detail-item"><div class="label-text">服务器时间</div><div class="value"><?= e(now()) ?></div></div>
+                    <div class="detail-item" style="border-bottom:0;"><div class="label-text">检查更新</div><div class="value"><a href="<?= url('/admin/update') ?>"><?= \App\Core\App::REPOSITORY ?></a></div></div>
                 </div>
             </div>
         </div>

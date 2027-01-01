@@ -30,10 +30,12 @@ function run_checks(): array
     $items = [
         ['PHP 版本 >= 8.1', version_compare(PHP_VERSION, '8.1.0', '>='), PHP_VERSION],
         ['PDO 扩展', extension_loaded('pdo'), ''],
+        ['PDO MySQL / SQLite 驱动', extension_loaded('pdo_mysql') || extension_loaded('pdo_sqlite'), ''],
         ['mbstring 扩展', extension_loaded('mbstring'), ''],
         ['openssl 扩展', extension_loaded('openssl'), ''],
         ['curl 扩展', extension_loaded('curl'), ''],
         ['storage 目录可写', is_writable(BASE_PATH . '/storage'), BASE_PATH . '/storage'],
+        ['项目根目录可写（写入 .env）', is_writable(BASE_PATH), BASE_PATH],
         ['public/.htaccess 存在', is_file(BASE_PATH . '/public/.htaccess'), ''],
     ];
     return array_map(static fn ($i) => ['label' => $i[0], 'ok' => $i[1], 'value' => $i[2]], $items);
@@ -45,22 +47,36 @@ $installed = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::verify() || $errors[] = '表单令牌已失效，请刷新页面重试。';
 
-    $driver = $_POST['driver'] === 'sqlite' ? 'sqlite' : 'mysql';
+    $driver = ($_POST['driver'] ?? '') === 'sqlite' ? 'sqlite' : 'mysql';
+    $adminUsername = trim((string) ($_POST['admin_username'] ?? ''));
+    $adminPassword = (string) ($_POST['admin_password'] ?? '');
+    $adminEmail = trim((string) ($_POST['admin_email'] ?? ''));
     if ($driver === 'mysql') {
         foreach (['db_host' => '数据库地址', 'db_port' => '数据库端口', 'db_database' => '数据库名', 'db_username' => '数据库用户名'] as $key => $label) {
             if (trim((string) ($_POST[$key] ?? '')) === '') {
                 $errors[] = $label . '不能为空';
             }
         }
+        $port = (int) ($_POST['db_port'] ?? 0);
+        if ($port < 1 || $port > 65535) {
+            $errors[] = '数据库端口需在 1-65535 之间';
+        }
+        $host = trim((string) ($_POST['db_host'] ?? ''));
+        if ($host !== '' && !preg_match('/^[A-Za-z0-9.\-:\[\]]+$/', $host)) {
+            $errors[] = '数据库地址格式不正确';
+        }
     }
-    if (trim((string) ($_POST['admin_username'] ?? '')) === '') {
-        $errors[] = '管理员账号不能为空';
+    if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{1,63}$/', $adminUsername)) {
+        $errors[] = '管理员账号需为 2-64 位字母、数字、下划线、点或短横线，且以字母或数字开头';
     }
-    if (strlen((string) ($_POST['admin_password'] ?? '')) < 6) {
-        $errors[] = '管理员密码至少 6 位';
+    if (strlen($adminPassword) < 8 || strlen($adminPassword) > 128) {
+        $errors[] = '管理员密码长度需为 8-128 位';
     }
-    if ((string) ($_POST['admin_password']) !== (string) ($_POST['admin_password_confirmation'])) {
+    if ($adminPassword !== (string) ($_POST['admin_password_confirmation'] ?? '')) {
         $errors[] = '两次输入的管理员密码不一致';
+    }
+    if ($adminEmail !== '' && filter_var($adminEmail, FILTER_VALIDATE_EMAIL) === false) {
+        $errors[] = '管理员邮箱格式不正确';
     }
 
     if ($errors === []) {
@@ -139,12 +155,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            if (Database::value('SELECT COUNT(*) FROM `sky_admins`') === 0) {
+            if ((int) Database::value('SELECT COUNT(*) FROM `sky_admins`') === 0) {
                 Database::insert('sky_admins', [
-                    'username' => trim((string) $_POST['admin_username']),
-                    'password_hash' => password_hash((string) $_POST['admin_password'], PASSWORD_DEFAULT),
+                    'username' => $adminUsername,
+                    'password_hash' => password_hash($adminPassword, PASSWORD_DEFAULT),
                     'name' => '超级管理员',
-                    'email' => trim((string) ($_POST['admin_email'] ?? '')),
+                    'email' => $adminEmail,
                     'status' => 1,
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -168,11 +184,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ];
             $envContent = '';
             foreach ($envValues as $key => $value) {
-                $envContent .= $key . "='" . str_replace("'", '', $value) . "'\n";
+                // 清理换行、引号与控制字符，防止 .env 注入
+                $clean = str_replace(["'", '"', "\r", "\n", "\0"], '', (string) $value);
+                $envContent .= $key . "='" . $clean . "'\n";
             }
-            file_put_contents(BASE_PATH . '/.env', $envContent, LOCK_EX);
+            if (@file_put_contents(BASE_PATH . '/.env', $envContent, LOCK_EX) === false) {
+                throw new RuntimeException('无法写入 .env 文件，请检查项目根目录写权限');
+            }
+            @chmod(BASE_PATH . '/.env', 0600);
             Env::set($envValues);
             Settings::set('site_name', $envValues['APP_NAME']);
+            Settings::setMany(['app_version' => App::VERSION, 'version' => App::VERSION, 'edition' => 'community']);
 
             @file_put_contents(BASE_PATH . '/storage/installed.lock', date('Y-m-d H:i:s'));
             $installed = true;
@@ -205,7 +227,7 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
                     <span class="auth-brand-sub">INSTALLATION</span>
                 </span>
             </div>
-            <div style="margin-bottom:14px;"><span class="badge badge-brand">开源版 v<?php echo e(App::VERSION); ?></span> <span class="badge badge-neutral">SinoFlare 扶持项目</span></div>
+            <div style="margin-bottom:14px;"><span class="badge badge-brand">社区版 v<?= e(App::VERSION) ?></span> <span class="badge badge-neutral">永久免费 · 开源</span></div>
 <div class="auth-headline" style="font-size:26px;">五分钟<br><span>完成系统安装</span></div>
             <p class="auth-lead">检测运行环境 → 连接数据库 → 创建管理员 → 完成安装。全程无需命令行。</p>
             <div class="auth-features" style="margin-top:26px;">
@@ -214,8 +236,8 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
                 <div class="auth-feature"><span class="auth-feature-icon"><?= icon('check-circle', 15) ?></span><span>PHP 8.1+，无需 Composer 依赖</span></div>
             </div>
             <div class="auth-legal">
-                    本版本为开源版，完全免费 · 当前版本 v<?= e(App::VERSION) ?> · 更新请前往 <a href="https://github.com/Xiaobocm/skylark-host" target="_blank" rel="noopener" style="color:#aab5ff;">GitHub 仓库</a><br>
-                    若需要 Max 版本请联系 <a href="mailto:support@sinoflare.com" style="color:#aab5ff;">support@sinoflare.com</a> · 本项目为 SinoFlare 扶持项目
+                    社区版 · 永久免费 · 当前版本 v<?= e(App::VERSION) ?> · 最后维护 <?= e(App::RELEASE_DATE) ?><br>
+                    开发团队 <?= e(App::TEAM) ?> · 仓库 <a href="<?= e(App::REPOSITORY) ?>" target="_blank" rel="noopener" style="color:#aab5ff;">github.com/xiaobocm/skylark-host</a>
                 </div>
         </div>
 
@@ -227,7 +249,7 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
                 </div>
 
                 <?php if ($installed): ?>
-                    <div class="alert alert-success"><?= icon('check-circle', 15) ?><span>安装完成！系统已就绪（开源版 v<?= e(App::VERSION) ?>）。更新请前往 GitHub 仓库；Max 版本请联系 support@sinoflare.com。</span></div>
+                    <div class="alert alert-success"><?= icon('check-circle', 15) ?><span>安装完成！系统已就绪（社区版 v<?= e(App::VERSION) ?> · 永久免费）。更新请前往 GitHub 仓库：<?= e(App::REPOSITORY) ?></span></div>
                     <div class="detail-list" style="grid-template-columns:1fr; margin-bottom:18px;">
                         <div class="detail-item"><div class="label-text">管理后台</div><div class="value mono" style="font-size:12px;"><?= e(app_url()) ?>/login?role=admin</div></div>
                         <div class="detail-item" style="border-bottom:0;"><div class="label-text">客户面板</div><div class="value mono" style="font-size:12px;"><?= e(app_url()) ?>/login?role=client</div></div>
@@ -313,11 +335,11 @@ $allOk = count(array_filter($checks, static fn ($c) => $c['ok'])) === count($che
                             </div>
                             <div class="form-field">
                                 <label class="label" for="admin_password">密码</label>
-                                <input class="input" type="password" id="admin_password" name="admin_password" minlength="6" required>
+                                <input class="input" type="password" id="admin_password" name="admin_password" minlength="8" required>
                             </div>
                             <div class="form-field">
                                 <label class="label" for="admin_password_confirmation">确认密码</label>
-                                <input class="input" type="password" id="admin_password_confirmation" name="admin_password_confirmation" minlength="6" required>
+                                <input class="input" type="password" id="admin_password_confirmation" name="admin_password_confirmation" minlength="8" required>
                             </div>
                         </div>
 

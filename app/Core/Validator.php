@@ -64,7 +64,12 @@ final class Validator
     public static function fail(array $errors, string $fallback = '/'): never
     {
         $_SESSION['_errors'] = $errors;
-        $_SESSION['_old'] = $_POST;
+        $old = $_POST;
+        // 不将密码、令牌等敏感字段写入会话
+        foreach (['password', 'password_confirmation', 'current_password', 'new_password', 'confirm_password', 'new_password_confirmation', 'api_key', 'call_secret', '_token'] as $sensitive) {
+            unset($old[$sensitive]);
+        }
+        $_SESSION['_old'] = $old;
         Session::flash('error', reset($errors) ?: '提交的数据不正确');
         Response::redirect($fallback);
     }

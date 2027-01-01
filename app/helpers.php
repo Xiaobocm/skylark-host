@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Core\App;
 use App\Core\Auth;
 use App\Core\Csrf;
+use App\Core\Env;
 use App\Core\Icons;
 use App\Core\Settings;
 
@@ -20,7 +21,7 @@ function lang_locale(): string
 function lang_switch_url(string $locale): string
 {
     $query = array_merge($_GET, ['lang' => $locale]);
-    return \App\Core\App::currentPath() . '?' . http_build_query($query);
+    return url(\App\Core\App::currentPath()) . '?' . http_build_query($query);
 }
 
 function e(mixed $value): string
@@ -97,7 +98,18 @@ function has_error(string $key): bool
 
 function client_ip(): string
 {
-    return (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+    $remote = (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+    // 仅在显式信任反向代理时才读取转发头，避免客户端伪造 IP 绕过限流 / 白名单
+    if (Env::bool('TRUST_PROXY', false)) {
+        $forwarded = (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
+        foreach (explode(',', $forwarded) as $candidate) {
+            $candidate = trim($candidate);
+            if (filter_var($candidate, FILTER_VALIDATE_IP) !== false) {
+                return $candidate;
+            }
+        }
+    }
+    return $remote;
 }
 
 function now(): string
@@ -306,12 +318,18 @@ function flash_message(string $type, string $message): void
 
 function is_https(): bool
 {
-    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (($_SERVER['SERVER_PORT'] ?? '') === '443')
-        || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    if ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') === '443')) {
+        return true;
+    }
+    return Env::bool('TRUST_PROXY', false)
+        && strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
 }
 
 function app_url(): string
 {
-    return (is_https() ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . App::basePath();
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    if (!preg_match('/^[A-Za-z0-9.\-:\[\]]+$/', $host)) {
+        $host = (string) ($_SERVER['SERVER_NAME'] ?? 'localhost');
+    }
+    return (is_https() ? 'https://' : 'http://') . $host . App::basePath();
 }

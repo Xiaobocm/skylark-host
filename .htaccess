@@ -1,0 +1,12 @@
+Options -Indexes
+
+# 禁止直接访问敏感目录与隐藏文件（适用于站点根目录指向项目根的情况）
+<IfModule mod_authz_core.c>
+    <FilesMatch "^\.">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|database|integrations|storage|\.git|\.dev)(/|$) - [F,L]
+</IfModule>

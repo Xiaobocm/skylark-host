@@ -38,6 +38,7 @@ $groups = [
             ['key' => 'integration', 'label' => t('nav.integration'), 'icon' => 'key', 'url' => '/admin/integration'],
             ['key' => 'logs', 'label' => t('nav.logs'), 'icon' => 'logs', 'url' => '/admin/logs'],
             ['key' => 'settings', 'label' => t('nav.settings'), 'icon' => 'settings', 'url' => '/admin/settings'],
+            ['key' => 'update', 'label' => t('nav.update'), 'icon' => 'download', 'url' => '/admin/update'],
         ],
     ],
 ];

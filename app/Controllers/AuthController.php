@@ -30,7 +30,7 @@ final class AuthController
             $captcha = $a . ' + ' . $b;
         }
         View::render('auth/login', [
-            'pageTitle' => '登录',
+            'pageTitle' => t('common.login'),
             'role' => $role,
             'captcha' => $captcha,
             'bodyClass' => 'auth-body',
@@ -46,7 +46,7 @@ final class AuthController
 
         $errors = Validator::validate(['username' => $username, 'password' => $password], [
             'username' => 'required|max:128',
-            'password' => 'required|min:6',
+            'password' => 'required|min:6|max:128',
         ]);
         if ($errors !== []) {
             Validator::fail($errors, '/login?role=' . $role);
@@ -78,7 +78,8 @@ final class AuthController
         $intendedKey = $role === 'admin' ? '_intended_admin' : '_intended_client';
         $intended = (string) Session::get($intendedKey, '');
         Session::forget($intendedKey);
-        if ($intended !== '' && str_starts_with($intended, '/') && !str_starts_with($intended, '//')) {
+        if ($intended !== '' && str_starts_with($intended, '/') && !str_starts_with($intended, '//')
+            && !str_contains($intended, '\\') && !preg_match('/[\x00-\x1F]/', $intended)) {
             Response::redirect($intended);
         }
         Response::redirect($role === 'admin' ? '/admin' : '/user');

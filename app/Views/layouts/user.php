@@ -64,7 +64,7 @@ $activeNav = $activeNav ?? '';
 <div class="sidebar-overlay"></div>
 <?php \App\Core\View::partial('partials/confirm'); ?>
 <script>
-    window.SKYLINE = { base: '<?= e(App::basePath()) ?>', csrf: '<?= e(\App\Core\Csrf::token()) ?>' };
+    window.SKYLARK = { base: '<?= e(App::basePath()) ?>', csrf: '<?= e(\App\Core\Csrf::token()) ?>' };
 </script>
 <script src="<?= asset('js/app.js') ?>"></script>
 </body>

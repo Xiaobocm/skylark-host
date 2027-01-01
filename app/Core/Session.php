@@ -11,12 +11,14 @@ final class Session
             return;
         }
 
-        $name = (string) Env::get('SESSION_NAME', 'skylark_session');
-        $lifetime = (int) Env::get('SESSION_LIFETIME', 7200);
-        $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || (($_SERVER['SERVER_PORT'] ?? '') === '443')
-            || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+        $name = preg_replace('/[^A-Za-z0-9_-]/', '', (string) Env::get('SESSION_NAME', 'skylark_session')) ?: 'skylark_session';
+        $lifetime = max(300, (int) Env::get('SESSION_LIFETIME', 7200));
+        $secure = function_exists('is_https') ? is_https() : false;
 
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+        ini_set('session.cookie_httponly', '1');
+        ini_set('session.gc_maxlifetime', (string) $lifetime);
         session_name($name);
         session_set_cookie_params([
             'lifetime' => 0,
@@ -26,14 +28,12 @@ final class Session
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
-        ini_set('session.gc_maxlifetime', (string) $lifetime);
         session_start();
 
         $now = time();
         if (isset($_SESSION['_last_activity']) && ($now - (int) $_SESSION['_last_activity']) > $lifetime) {
-            session_unset();
-            session_destroy();
-            session_start();
+            $_SESSION = [];
+            session_regenerate_id(true);
         }
         $_SESSION['_last_activity'] = $now;
     }

@@ -114,6 +114,7 @@ $router->get('/admin/services', [ServiceController::class, 'index'], 'admin');
 $router->post('/admin/services/check', [ServiceController::class, 'check'], 'admin');
 $router->get('/admin/update', [UpdateController::class, 'index'], 'admin');
 $router->post('/admin/update/check', [UpdateController::class, 'check'], 'admin');
+$router->post('/admin/update/diagnostics', [UpdateController::class, 'diagnostics'], 'admin');
 
 /* ---------------------------------------------------------------- 用户面板 */
 $router->get('/user', [UserDashboardController::class, 'index'], 'client');

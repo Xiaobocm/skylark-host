@@ -12,13 +12,26 @@ The 1.2.0 release went through 10 verification/fix passes, including runtime vis
 | 1 | PHP syntax | `php -l` over all 115 PHP files (excluding `.dev/` & screenshots) | **0 errors** |
 | 2 | JS syntax | `node --check` on `public/assets/js/theme.js` and `app.js` | **Pass** |
 | 3 | Brand & version scan | Project-wide scan for legacy brand strings; version metadata consistency `1.2.0` in App, `VERSION`, schemas, README, docs, tests | **Pass** |
-| 4 | Routes / controllers / CSRF | Reflection check: 92 routes resolved, all 58 POST handlers contain `Csrf::require()` (API/cron use dedicated auth) | **Pass** |
+| 4 | Routes / controllers / CSRF | Reflection check: 93 routes resolved, all 59 POST handlers contain `Csrf::require()` (API/cron use dedicated auth) | **Pass** |
 | 5 | Offline unit/integration suite | `php tests/run.php` — schema + new `sky_service_checks`, metadata, migration (incl. new settings), crypto, validator, auth & limits, hosting lifecycle, monitoring, update checker, **ServiceMonitor** (run, latest state, counts, 24h uptime, 24-bucket series, public summary, degradation, incidents, recovery), brand scan | **85 passed / 0 failed** |
-| 6 | HTTP end-to-end suite | `php tests/http_smoke.php` on a fresh copy — installer, admin/client auth, CSRF, server/hosting/API flows, cron, all admin & client pages, **appearance defaults save + invalid fallback**, **services page + manual check + rows**, **/status HTML + JSON + disable→404**, **cron service_check**, theme assets served, appearance studio markup on login/admin | **108 passed / 0 failed** |
+| 6 | HTTP end-to-end suite | `php tests/http_smoke.php` on a fresh copy — installer, admin/client auth, CSRF, server/hosting/API flows, cron, all admin & client pages, appearance defaults save + invalid fallback, services page + manual check + rows, `/status` HTML + JSON + SVG badge + disable→404, cron `service_check`, theme assets served, appearance studio markup on login/admin, diagnostics JSON export (no secrets) | **115 passed / 0 failed** |
 | 7 | Visual / responsive verification | Chrome headless screenshots (CDP + PNG inspection) for: admin MD3 light, MD3 dark + indigo accent, WinUI dark + ocean accent, WinUI light + emerald accent, WinUI mobile 390px, login MD3/WinUI, public status page; measured `scrollWidth` at 390px | **Pass** — found & fixed mobile horizontal overflow (`.dash-col` intrinsic SVG width → `min-width: 0`) and sidebar user text wrapping; verified 390px `scrollWidth == 390` |
 | 8 | Security review of new features | Public status hides raw messages & respects `public_status_enabled`; webhook URL validated (`http/https`); settings validated (UI whitelist, accent hex, lengths); service cron uses existing token auth; status JSON is read-only; no secret leak in JSON; command palette uses existing nav links only; theme uses CSS variables/localStorage | **Pass** |
 | 9 | Compatibility / migration review | `App::migrate()` creates `sky_service_checks` for both MySQL & SQLite, seeds new settings (`default_ui`, `default_accent`, `public_status_enabled`, webhook settings, `service_check` job); MySQL/SQLite schema kept in parity; missing settings fall back via `setting()` defaults; localStorage unavailable handled via try/catch in `theme.js` | **Pass** |
-| 10 | Final regression | Re-ran lint, unit suite, fresh-copy HTTP suite, docs link check, asset availability after final CSS/JS/docs changes | **Lint 0 errors · 85/85 unit · 108/108 HTTP · docs links OK** |
+| 10 | Final regression | Re-ran lint, unit suite, fresh-copy HTTP suite, docs link check, asset availability after final CSS/JS/docs changes; fixed 10 additional edge bugs found in the bug-hunt pass (see below) | **Lint 0 errors · 85/85 unit · 115/115 HTTP · docs links OK** |
+
+## Additional Bug-Hunt Findings Fixed (post-1.2.0 pass)
+
+1. `Lang::trans()` did not lazy-load the English fallback pack when the active locale lacked a key.
+2. Public status links remained visible in footer/login after disabling the status page (now return 404).
+3. Unknown service state (`svc-orbit` without `is-ok/is-bad`) incorrectly rendered in green.
+4. Monitor job status `warning` (from service checks with some failures) displayed as "pending".
+5. URL preview overrides (`?ui/theme/accent`) kept overriding saved user choices on reload; now cleared on user change.
+6. Accent color picker wrote localStorage/re-rendered charts on every drag event (now debounced 70ms + immediate `change`).
+7. Native `<input type="color">` value normalized to lowercase hex.
+8. Webhook now also emits `service.recovered` when all services return to normal.
+9. `UpdateController` diagnostics export makes troubleshooting repeatable without exposing secrets.
+10. SVG status badge label escaping hardened with XML entities (`ENT_XML1`).
 
 ## New in 1.2.0 — Feature Verification Summary
 

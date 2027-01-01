@@ -137,6 +137,7 @@ return [
     'update.free' => '社区版 · 永久免费 · 开源（MIT）',
     'update.version_source' => '本地 VERSION 文件',
     'update.commit' => '最新提交',
+    'update.diagnostics' => '导出诊断报告（JSON）',
 
     // 服务可用检测
     'services.title' => '服务监测',
@@ -167,6 +168,7 @@ return [
     'services.svc.database' => '数据库',
     'services.svc.storage' => '存储目录',
     'services.svc.scheduler' => '计划任务',
+    'services.badge' => '状态徽章（SVG）',
     'status.title' => '服务状态',
     'status.sub' => '主机基础设施实时可用性',
     'status.operational' => '所有服务运行正常',

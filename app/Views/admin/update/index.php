@@ -58,6 +58,10 @@ $checkedAt = (string) ($update['checked_at'] ?? '');
                         <button class="btn btn-primary" type="submit"><?= icon('refresh', 16) ?> <?= t('update.check_now') ?></button>
                     </form>
                     <a class="btn btn-ghost" href="<?= e(App::REPOSITORY) ?>" target="_blank" rel="noopener"><?= icon('external', 15) ?> <?= t('brand.repo') ?></a>
+                    <form action="<?= url('/admin/update/diagnostics') ?>" method="post">
+                        <?= csrf_field() ?>
+                        <button class="btn btn-ghost" type="submit"><?= icon('download', 15) ?> <?= t('update.diagnostics') ?></button>
+                    </form>
                 </div>
             </div>
         </div>

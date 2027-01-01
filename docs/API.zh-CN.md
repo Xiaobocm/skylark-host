@@ -262,6 +262,7 @@ if (($res['code'] ?? 0) === 200) {
 |---|---|
 | `GET /status` | 公开服务状态页（可在 系统设置 → 站点设置 中关闭，关闭后返回 404） |
 | `GET /status?format=json` | JSON 摘要：整体状态、各服务状态、24h 可用率与小时状态条 |
+| `GET /status?format=svg` | 可嵌入 README / 状态页的 SVG 状态徽章（如 `![status](https://panel.example.com/status?format=svg)`） |
 
 返回示例：
 

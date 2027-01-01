@@ -46,9 +46,18 @@
                 window.SkyTheme.reset();
             }
         });
+        let accentTimer = 0;
         document.addEventListener('input', (event) => {
             const accentInput = event.target.closest('[data-accent-input]');
-            if (accentInput) window.SkyTheme.setAccent(accentInput.value);
+            if (!accentInput) return;
+            clearTimeout(accentTimer);
+            accentTimer = setTimeout(() => window.SkyTheme.setAccent(accentInput.value), 70);
+        });
+        document.addEventListener('change', (event) => {
+            const accentInput = event.target.closest('[data-accent-input]');
+            if (!accentInput) return;
+            clearTimeout(accentTimer);
+            window.SkyTheme.setAccent(accentInput.value);
         });
     }
     // Sync server default accent picker display

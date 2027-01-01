@@ -381,6 +381,19 @@ check(is_array($statusJson) && ($statusJson['code'] ?? 0) === 200 && isset($stat
 check(($statusJson['data']['overall'] ?? '') === 'operational', 'overall service status operational');
 $svcCount = count($statusJson['data']['services'] ?? []);
 check($svcCount === 4, 'public status lists 4 services (got ' . $svcCount . ')');
+$r = http('GET', $base . '/status?format=svg', $anonJar);
+check($r['status'] === 200 && stripos($r['headers'], 'Content-Type: image/svg+xml') !== false, 'status badge SVG content type');
+check(str_contains($r['body'], '<svg') && str_contains($r['body'], 'SkyLark Host'), 'status badge SVG content');
+check(str_contains($r['body'], 'All systems operational') || str_contains($r['body'], '所有服务运行正常') || str_contains($r['body'], 'All'), 'status badge shows operational label');
+// diagnostics export (no secrets, valid JSON download)
+$r = http('GET', $base . '/admin/update', $adminJar);
+$diagToken = tokenFrom($r['body']);
+$r = http('POST', $base . '/admin/update/diagnostics', $adminJar, ['_token' => $diagToken]);
+check($r['status'] === 200 && stripos($r['headers'], 'Content-Disposition: attachment') !== false, 'diagnostics download headers');
+$diag = json_decode($r['body'], true);
+check(is_array($diag) && ($diag['application']['version'] ?? '') === '1.2.0', 'diagnostics JSON contains version');
+check(isset($diag['environment']['php'], $diag['services'], $diag['health_checks']), 'diagnostics JSON structure');
+check(!str_contains($r['body'], 'testapikey12345') && !str_contains($r['body'], 'Admin@12345'), 'diagnostics JSON contains no secrets');
 // disabling public status returns 404
 $r = http('GET', $base . '/admin/settings?tab=general', $adminJar);
 $token = tokenFrom($r['body']);

@@ -13,7 +13,9 @@ $isAdminArea = str_starts_with(App::currentPath(), '/admin');
             <?= t('brand.release_date', ['date' => App::RELEASE_DATE]) ?>
             · <?= t('brand.team', ['team' => App::TEAM]) ?>
             · <a href="<?= e(App::REPOSITORY) ?>" target="_blank" rel="noopener"><?= t('brand.repo') ?></a>
-            · <a href="<?= url('/status') ?>" target="_blank" rel="noopener"><?= t('brand.status') ?></a>
+            <?php if (setting_bool('public_status_enabled', true)): ?>
+                · <a href="<?= url('/status') ?>" target="_blank" rel="noopener"><?= t('brand.status') ?></a>
+            <?php endif; ?>
             <?php if ($isAdminArea): ?>
                 · <a href="<?= url('/admin/update') ?>"><?= t('brand.update.check', ['version' => $version]) ?></a>
             <?php endif; ?>

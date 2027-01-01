@@ -15,6 +15,9 @@ All notable changes to **SkyLark Host** are documented in this file.
 - **Command palette** (`Ctrl/⌘ + K`): quick navigation across admin and client pages.
 - **Responsive & motion pass**: mobile topbar compaction, flexible grid fixes, staggered page animations, ripple, hover/tap motion and reduced-motion support; verified with headless browser at desktop and 390px mobile.
 - **Settings defaults**: default UI style, default accent color, public status toggle, webhook settings and `service_check` job.
+- **SVG status badge** (`/status?format=svg`): embeddable live availability badge for README / status pages, copy link from Services page.
+- **One-click diagnostics export** (`/admin/update/diagnostics`): downloads a JSON report with version, environment, extension status, non-secret settings summary, table counts, health checks, service status and recent incidents.
+- **Webhook recovery notice**: sends a `service.recovered` event when all monitored services return to normal.
 
 ### Changed
 - Version bumped to **1.2.0**; `VERSION`, schema defaults, installer, metadata and translations updated.
@@ -26,6 +29,12 @@ All notable changes to **SkyLark Host** are documented in this file.
 - Sidebar user card text wrapping/truncation in narrow sidebars.
 - Mobile horizontal overflow caused by grid/flex items with intrinsic SVG chart width.
 - Topbar crowding on small screens (primary CTA, language switcher and user label compacted).
+- `Lang::trans()` now loads the English fallback pack when a key is missing in the active locale.
+- Status links in footer / login are hidden when the public status page is disabled.
+- Service availability "unknown" state no longer shows a green operational indicator; monitor page now renders `warning` job state.
+- URL preview parameters (`ui/theme/accent`) are cleared from the address bar after a user changes appearance, so saved choices are not overridden on reload.
+- Accent color picker input is debounced to avoid excessive chart re-renders while dragging.
+- Accent color input preview value normalized to lowercase hex for native color inputs.
 
 ## [1.1.0] - 2027-01-01
 

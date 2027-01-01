@@ -167,6 +167,10 @@ $nodes = array_values(array_filter($state['services'], static fn ($s) => $s['kin
                     <a class="btn btn-soft btn-sm btn-block" style="margin-top:12px;" href="<?= e($statusUrl) ?>" target="_blank" rel="noopener"><?= icon('external', 14) ?> <?= t('services.view_public') ?></a>
                 <?php endif; ?>
                 <div class="field-hint" style="margin-top:10px;">可在 系统设置 → 站点设置 中开启/关闭公开状态页。</div>
+                <?php if ($publicEnabled): ?>
+                    <div class="label" style="margin-top:16px;"><?= t('services.badge') ?></div>
+                    <div class="copy-field"><code><?= e($statusUrl) ?>?format=svg</code><button class="copy-btn" type="button" data-copy="<?= e($statusUrl) ?>?format=svg"><?= icon('copy', 14) ?></button></div>
+                <?php endif; ?>
             </div>
         </div>
 

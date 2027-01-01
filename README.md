@@ -132,6 +132,8 @@ Full parameter tables, response examples, error codes and signature details: **[
 - Click the **palette** button in the topbar (or on the login page) to open the appearance studio: choose **MD3** or **WinUI / Fluent**, light / dark / system, presets or custom accent color.
 - Admin defaults live in **Settings → General** (`default_ui`, `default_accent`); per-device choices override them.
 - Open **Service Availability** (`/admin/services`) to run checks or configure the public **/status** page and webhook alerts (`task=service_check` runs via cron, also included in `task=all`).
+- Embed the live SVG badge anywhere: `![status](https://your-panel/status?format=svg)`.
+- Export a secret-free diagnostics JSON from **About & Updates** (`/admin/update/diagnostics`) for troubleshooting.
 
 ---
 

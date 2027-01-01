@@ -137,6 +137,7 @@ return [
     'update.free' => 'Community Edition · Permanently free · Open source (MIT)',
     'update.version_source' => 'Local VERSION file',
     'update.commit' => 'Latest commit',
+    'update.diagnostics' => 'Export diagnostics (JSON)',
 
     // Service availability
     'services.title' => 'Service Availability',
@@ -167,6 +168,7 @@ return [
     'services.svc.database' => 'Database',
     'services.svc.storage' => 'Storage',
     'services.svc.scheduler' => 'Scheduler',
+    'services.badge' => 'Status badge (SVG)',
     'status.title' => 'Service Status',
     'status.sub' => 'Live availability of our hosting infrastructure',
     'status.operational' => 'All systems operational',

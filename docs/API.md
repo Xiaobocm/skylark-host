@@ -264,6 +264,7 @@ These endpoints are for scheduled tasks (not the billing API).
 |---|---|
 | `GET /status` | Public status page (toggle in Settings → General; returns 404 when disabled) |
 | `GET /status?format=json` | JSON summary: overall state, per-service status, 24h uptime and hourly series |
+| `GET /status?format=svg` | Embeddable SVG status badge (e.g. `![status](https://panel.example.com/status?format=svg)`) |
 
 Example JSON shape:
 

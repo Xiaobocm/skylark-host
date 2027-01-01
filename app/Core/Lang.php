@@ -70,7 +70,14 @@ final class Lang
         if (!isset(self::$lines[$locale])) {
             self::$lines[$locale] = self::load($locale);
         }
-        $text = self::$lines[$locale][$key] ?? self::$lines[self::FALLBACK][$key] ?? $key;
+        $text = self::$lines[$locale][$key] ?? null;
+        if ($text === null && $locale !== self::FALLBACK) {
+            if (!isset(self::$lines[self::FALLBACK])) {
+                self::$lines[self::FALLBACK] = self::load(self::FALLBACK);
+            }
+            $text = self::$lines[self::FALLBACK][$key] ?? null;
+        }
+        $text ??= $key;
         foreach ($replace as $k => $v) {
             $text = str_replace(':' . $k, (string) $v, $text);
         }

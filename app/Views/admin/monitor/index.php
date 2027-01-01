@@ -60,6 +60,8 @@ $lastRun = $lastRun ?: '尚未执行';
                                     <span class="badge badge-success">成功</span>
                                 <?php elseif ($job && $job['last_status'] === 'failed'): ?>
                                     <span class="badge badge-danger">失败</span>
+                                <?php elseif ($job && $job['last_status'] === 'warning'): ?>
+                                    <span class="badge badge-warning">需关注</span>
                                 <?php else: ?>
                                     <span class="badge badge-neutral">待执行</span>
                                 <?php endif; ?>

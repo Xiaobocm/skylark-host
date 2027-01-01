@@ -156,7 +156,7 @@
             el.classList.toggle('is-active', normalizeHex(el.getAttribute('data-accent-choice')) === state.accent);
         });
         document.querySelectorAll('[data-accent-input]').forEach((el) => {
-            if (el.value.toUpperCase() !== state.accent) el.value = state.accent;
+            if (el.value.toUpperCase() !== state.accent) el.value = state.accent.toLowerCase();
         });
         document.querySelectorAll('[data-accent-value]').forEach((el) => {
             el.textContent = state.accent;
@@ -188,19 +188,39 @@
         }));
     }
 
+    function clearUrlOverrides() {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            let changed = false;
+            ['ui', 'theme', 'accent'].forEach((key) => {
+                if (params.has(key)) {
+                    params.delete(key);
+                    changed = true;
+                }
+            });
+            if (changed && window.history && typeof window.history.replaceState === 'function') {
+                const qs = params.toString();
+                window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+            }
+        } catch (e) { /* ignore */ }
+    }
+
     function setUi(ui) {
         if (!isValidUi(ui)) return;
         state.ui = ui;
+        clearUrlOverrides();
         apply(true);
     }
     function setAccent(hex) {
         if (!isValidHex(hex)) return;
         state.accent = normalizeHex(hex);
+        clearUrlOverrides();
         apply(true);
     }
     function setMode(mode) {
         if (!isValidTheme(mode)) return;
         state.theme = mode;
+        clearUrlOverrides();
         apply(true);
     }
     function reset() {
@@ -212,6 +232,7 @@
             localStorage.removeItem(KEYS.accent);
             localStorage.removeItem(KEYS.theme);
         } catch (e) { /* ignore */ }
+        clearUrlOverrides();
         apply(false);
     }
     function getState() {

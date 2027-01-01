@@ -403,14 +403,16 @@ final class ServiceMonitor
                 return;
             }
             Settings::set('service_last_alert_sig', $signature);
-            if ($failed === []) {
-                return; // 恢复正常：仅重置签名
-            }
-            $text = '[' . Settings::get('site_name', 'SkyLark Host') . '] ' . count($failed) . ' service(s) need attention: '
-                . implode('; ', array_map(static fn (array $c): string => $c['label'] . ' - ' . $c['message'], $failed));
+            $siteName = (string) Settings::get('site_name', 'SkyLark Host');
+            $recovered = $failed === [];
+            $event = $recovered ? 'service.recovered' : 'service.alert';
+            $text = $recovered
+                ? '[' . $siteName . '] All monitored services are operational again.'
+                : '[' . $siteName . '] ' . count($failed) . ' service(s) need attention: '
+                    . implode('; ', array_map(static fn (array $c): string => $c['label'] . ' - ' . $c['message'], $failed));
             $payload = json_encode([
-                'event' => 'service.alert',
-                'site' => (string) Settings::get('site_name', 'SkyLark Host'),
+                'event' => $event,
+                'site' => $siteName,
                 'time' => now(),
                 'text' => $text,
                 'failed' => array_map(static fn (array $c): array => [

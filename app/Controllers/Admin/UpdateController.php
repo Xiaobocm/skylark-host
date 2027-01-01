@@ -10,6 +10,8 @@ use App\Core\Env;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\View;
+use App\Core\Database;
+use App\Services\ServiceMonitor;
 use App\Services\UpdateChecker;
 
 final class UpdateController
@@ -54,6 +56,88 @@ final class UpdateController
             flash_message('error', t('update.error') . '：' . (string) ($result['error'] ?? ''));
         }
         Response::redirect('/admin/update');
+    }
+
+    /** 导出诊断报告（不含任何密钥 / 密码 / Token），便于排查与反馈问题。 */
+    public function diagnostics(Request $request): void
+    {
+        Csrf::require();
+        $counts = [];
+        foreach (['sky_hostings', 'sky_clients', 'sky_servers', 'sky_plans', 'sky_domains', 'sky_audit_logs', 'sky_api_logs', 'sky_service_checks'] as $table) {
+            try {
+                $counts[$table] = (int) Database::value("SELECT COUNT(*) FROM `{$table}`");
+            } catch (\Throwable) {
+                $counts[$table] = null;
+            }
+        }
+        $state = ServiceMonitor::latestState();
+        $services = [];
+        foreach ($state['services'] as $svc) {
+            $services[] = [
+                'service' => $svc['service'],
+                'kind' => $svc['kind'],
+                'status' => $svc['status'],
+                'latency_ms' => $svc['latency_ms'],
+                'uptime_24h' => $svc['uptime_24h']['percent'],
+                'checked_at' => $svc['checked_at'],
+            ];
+        }
+        $incidents = array_map(static fn (array $row): array => [
+            'label' => $row['label'],
+            'message' => $row['message'],
+            'checked_at' => $row['checked_at'],
+        ], ServiceMonitor::incidents(10, 7));
+        $settingsSummary = [];
+        foreach (['site_name', 'default_ui', 'default_accent', 'default_theme', 'api_enabled', 'public_status_enabled', 'alert_webhook_enabled', 'usage_last_run_at', 'service_last_check_at'] as $key) {
+            $settingsSummary[$key] = (string) \App\Core\Settings::get($key, '');
+        }
+        $payload = [
+            'generated_at' => now(),
+            'application' => [
+                'name' => 'SkyLark Host',
+                'version' => App::VERSION,
+                'edition' => App::EDITION,
+                'release_date' => App::RELEASE_DATE,
+                'team' => App::TEAM,
+                'repository' => App::REPOSITORY,
+            ],
+            'environment' => [
+                'php' => PHP_VERSION,
+                'os' => PHP_OS_FAMILY,
+                'database' => Database::driver(),
+                'timezone' => date_default_timezone_get(),
+                'https' => is_https(),
+                'debug' => Env::bool('APP_DEBUG', false),
+                'app_key_configured' => self::appKeyValid((string) Env::get('APP_KEY', '')),
+                'server_time' => now(),
+            ],
+            'extensions' => [
+                'pdo_mysql' => extension_loaded('pdo_mysql'),
+                'pdo_sqlite' => extension_loaded('pdo_sqlite'),
+                'mbstring' => extension_loaded('mbstring'),
+                'openssl' => extension_loaded('openssl'),
+                'curl' => extension_loaded('curl'),
+                'zip' => extension_loaded('zip'),
+                'fileinfo' => extension_loaded('fileinfo'),
+            ],
+            'settings_summary' => $settingsSummary,
+            'table_counts' => $counts,
+            'health_checks' => array_map(static fn (array $item): array => [
+                'label' => $item['label'],
+                'ok' => $item['ok'],
+                'detail' => $item['detail'],
+            ], $this->healthChecks()),
+            'services' => $services,
+            'overall_status' => $state['overall'],
+            'recent_incidents' => $incidents,
+            'update_check' => UpdateChecker::check(false),
+        ];
+        Audit::log('system.diagnostics', '导出系统诊断报告');
+        Response::download(
+            'skylark-diagnostics-' . date('Ymd-His') . '.json',
+            (string) json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'application/json; charset=utf-8'
+        );
     }
 
     /** @return array<int, array{label:string, ok:bool, detail:string}> */

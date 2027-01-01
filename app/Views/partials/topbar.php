@@ -29,6 +29,9 @@ if ($mode === 'admin') {
     </div>
 
     <div class="topbar-right">
+        <button type="button" class="topbar-shortcut" data-command-open aria-label="<?= t('appearance.command') ?>" title="<?= t('appearance.command') ?> (Ctrl/⌘ + K)">
+            <?= icon('search', 15) ?><span><?= t('appearance.command') ?></span><kbd>Ctrl K</kbd>
+        </button>
         <?php if ($mode === 'admin'): ?>
             <form class="topbar-search" action="<?= url('/admin/hostings') ?>" method="get">
                 <?= icon('search', 16) ?>
@@ -65,6 +68,10 @@ if ($mode === 'admin') {
         <?php endif; ?>
 
         <?php \App\Core\View::partial('partials/lang-switch'); ?>
+
+        <button type="button" class="icon-btn" data-modal-open="#appearance-modal" aria-label="<?= t('appearance.title') ?>" title="<?= t('appearance.title') ?>">
+            <?= icon('palette', 19) ?>
+        </button>
 
         <button type="button" class="icon-btn" data-theme-toggle aria-label="切换主题">
             <span class="theme-icon theme-icon-moon"><?= icon('moon', 19) ?></span>

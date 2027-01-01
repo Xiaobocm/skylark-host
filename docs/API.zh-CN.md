@@ -1,6 +1,6 @@
 # SkyLark Host — API 对接文档
 
-> 版本 1.1.0 · 社区版 · 最后维护 2027-01-01 · 开发团队 Xiaobocm
+> 版本 1.2.0 · 社区版 · 最后维护 2027-01-01 · 开发团队 Xiaobocm
 > 仓库：<https://github.com/xiaobocm/skylark-host> · English: [API.md](API.md)
 
 SkyLark Host 提供与 MNBT V1.79 完全兼容的接口，魔方财务、ProKVM、SWAPIDC 等现有对接插件可零改动直连。
@@ -249,11 +249,25 @@ if (($res['code'] ?? 0) === 200) {
 
 | 地址 | 鉴权 | 说明 |
 |---|---|---|
-| `GET /cron.php?token=<监控Token>&task=all` | 设置 → API → 监控 Token | 执行到期检查 + 网页/数据库/流量统计 |
+| `GET /cron.php?token=<监控Token>&task=all` | 设置 → API → 监控 Token | 执行到期检查 + 网页/数据库/流量统计 + 服务可用检测 |
 | `task=usage_web` / `usage_db` / `usage_traffic` | 同上 | 单独执行某项统计 |
 | `task=traffic_reset` | 同上 | 清零当前周期流量统计 |
 | `task=expiry_check` | 同上 | 暂停已到期主机 |
-| `GET /jk.php?my=<全局API密钥>&gn=web\|sql\|fh\|fhq\|expiry\|all` | 全局 API 密钥 | 兼容旧 MNBT 监控链接 |
+| `task=service_check` | 同上 | 执行服务可用检测（数据库、存储、计划任务、宝塔节点） |
+| `GET /jk.php?my=<全局API密钥>&gn=web\|sql\|fh\|fhq\|expiry\|status\|all` | 全局 API 密钥 | 兼容旧 MNBT 监控链接 |
+
+### 公开状态接口
+
+| 地址 | 说明 |
+|---|---|
+| `GET /status` | 公开服务状态页（可在 系统设置 → 站点设置 中关闭，关闭后返回 404） |
+| `GET /status?format=json` | JSON 摘要：整体状态、各服务状态、24h 可用率与小时状态条 |
+
+返回示例：
+
+```json
+{"code":200,"msg":"OK","data":{"overall":"operational","counts":{"up":4,"down":0,"unknown":0,"total":4},"services":[{"service":"panel.database","label":"Database","kind":"internal","status":"up","latency_ms":1,"uptime_24h":100,"series":[{"label":"19:00","state":"up"}],"last_checked":"2027-01-01 19:35:07"}],"checked_at":"2027-01-01 19:35:07","site_name":"SkyLark Host","version":"1.2.0"}}
+```
 
 建议在宝塔计划任务中每 10 分钟执行：
 

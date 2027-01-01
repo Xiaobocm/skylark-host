@@ -1,6 +1,6 @@
 # SkyLark Host — 开发文档
 
-> 版本 1.1.0 · 社区版 · 开发团队 Xiaobocm · <https://github.com/xiaobocm/skylark-host>
+> 版本 1.2.0 · 社区版 · 开发团队 Xiaobocm · <https://github.com/xiaobocm/skylark-host>
 > English: [DEVELOPMENT.md](DEVELOPMENT.md)
 
 本文档面向希望扩展、对接、审计或部署 SkyLark Host 的开发者。
@@ -68,6 +68,7 @@ app/
 │   ├── HostingService.php  开通/暂停/恢复/续费/删除/改密/配额
 │   ├── UsageMonitor.php    用量采集、超限暂停、到期检查、流量清零
 │   ├── UpdateChecker.php   GitHub 版本检查 + 6 小时缓存
+│   ├── ServiceMonitor.php  服务可用检测、历史记录、可用率与 Webhook 告警
 │   └── ServiceException.php
 ├── Lang/en.php zh-CN.php   语言包（默认 en）
 └── Views/          layouts / partials / admin / user / auth / errors
@@ -139,6 +140,23 @@ storage/            运行时数据（.env 驱动，需可写）
 - 网络失败不影响面板使用；
 - `UpdateController::healthChecks()` 提供系统健康与安全检查。
 
+### 外观系统（`public/assets/js/theme.js`、`css/theme.css`）
+
+- 根元素属性驱动主题：`data-ui="md3|winui"`、`data-theme="light|dark"`、`data-accent`。
+- `theme.js` 在 `<head>` 提前加载，读取 `window.SKYLARK_DEFAULTS`（服务端设置 `default_ui`、`default_accent`、`default_theme`）与本地 `localStorage`（`skylark-ui`、`skylark-accent`、`skylark-theme`），并根据强调色计算全部 CSS 色彩角色变量。
+- 支持 URL 预览参数：`?ui=winui&theme=dark&accent=%230061A4`。
+- 暴露接口：`window.SkyTheme.setUi(ui)`、`setAccent(hex)`、`setMode('light'|'dark'|'auto')`、`reset()`、`getState()`，触发 `skylark:themechange` 事件；`app.js` 监听该事件重绘图表并同步外观设置面板。
+- `app.css` 定义 MD3 基础样式，`theme.css` 负责动效、响应式修复、外观工作室弹窗、命令面板、服务监测组件以及 WinUI/Fluent 覆盖样式（`html[data-ui="winui"]`）。
+- 新增预设色：在 `theme.js` 的 `PRESETS` 与 `views/partials/appearance.php` 的 `$presets` 同步添加。
+
+### 服务可用检测（`Services/ServiceMonitor.php`）
+
+- `definitions()` 返回面板内部服务（`panel.database`、`panel.storage`、`panel.cron`）及全部启用的宝塔节点（`node.<id>`）。
+- `run()` 执行数据库探测、存储目录可写检查、计划任务心跳检查（45 分钟内）、节点 `ping()`，写入 `sky_service_checks`，清理 14 天前历史，更新 `sky_jobs.service_check`，写审计日志，并在异常集合变化时推送 Webhook 告警。
+- `latestState()` 汇总每个服务最新记录，附带 24h 可用率与按小时聚合状态条。
+- `publicSummary()` 隐藏原始错误信息，供 `StatusController`（`/status` 与 `?format=json`）使用；可通过设置 `public_status_enabled` 关闭。
+- 计划任务支持 `service_check`，并已包含在 `task=all` 中。
+
 ---
 
 ## 5. 扩展指南
@@ -188,7 +206,7 @@ php -S 127.0.0.1:8123 -t <copy>/public <copy>/public/router.php
 php tests/http_smoke.php http://127.0.0.1:8123 <copy>/storage/data.sqlite
 ```
 
-- 1.1.0 自检报告见 [QA-REPORT.md](QA-REPORT.md)；
+- 1.2.0 自检报告见 [QA-REPORT.md](QA-REPORT.md)；
 - Windows 下若使用自定义扩展目录，请加 `-c .dev/php.ini`（仅本地开发）；
 - HTTP 测试必须使用**全新副本**（无 `.env`、`storage/installed.lock`、`storage/data.sqlite`）以覆盖安装流程；
 - 禁止对生产数据运行破坏性测试。

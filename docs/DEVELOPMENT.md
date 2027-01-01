@@ -1,6 +1,6 @@
 # SkyLark Host — Developer Guide
 
-> Version 1.1.0 · Community Edition · Maintained by Xiaobocm · <https://github.com/xiaobocm/skylark-host>
+> Version 1.2.0 · Community Edition · Maintained by Xiaobocm · <https://github.com/xiaobocm/skylark-host>
 > 中文版：[DEVELOPMENT.zh-CN.md](DEVELOPMENT.zh-CN.md)
 
 This guide is for developers who want to extend, integrate, audit or deploy SkyLark Host.
@@ -84,6 +84,7 @@ app/
 │   ├── HostingService.php  create/suspend/unsuspend/renew/terminate/reset/updateQuotas
 │   ├── UsageMonitor.php    usage collection, quota suspension, expiry, reset
 │   ├── UpdateChecker.php   GitHub VERSION/release/tag/commit checker + cache
+│   ├── ServiceMonitor.php  Service availability checks, history, uptime, webhook alerts
 │   └── ServiceException.php
 ├── Lang/en.php, zh-CN.php
 └── Views/
@@ -95,7 +96,7 @@ app/
     ├── auth/login.php
     └── errors/
 database/schema.mysql.sql, schema.sqlite.sql
-public/assets/{css,js,img}
+public/assets/{css,js,img}   app.css + theme.css (MD3/WinUI layer), app.js + theme.js
 docs/      API / development / QA docs
 tests/     run.php (offline), http_smoke.php (end-to-end)
 storage/   .env-driven runtime data (SQLite, logs, cache, sessions)
@@ -179,6 +180,23 @@ storage/   .env-driven runtime data (SQLite, logs, cache, sessions)
 - Network failure is non-fatal and surfaces a friendly error on `/admin/update`.
 - `UpdateController::healthChecks()` powers the in-panel health checklist.
 
+### Appearance system (`public/assets/js/theme.js`, `css/theme.css`)
+
+- Root attributes drive the theme: `data-ui="md3|winui"`, `data-theme="light|dark"` and `data-accent`.
+- `theme.js` loads early in `<head>`, reads `window.SKYLARK_DEFAULTS` (server settings `default_ui`, `default_accent`, `default_theme`) and per-device `localStorage` values (`skylark-ui`, `skylark-accent`, `skylark-theme`), then computes all CSS color-role variables from the accent color.
+- URL preview parameters are supported: `?ui=winui&theme=dark&accent=%230061A4`.
+- Exposed API: `window.SkyTheme.setUi(ui)`, `setAccent(hex)`, `setMode('light'|'dark'|'auto')`, `reset()`, `getState()`. It emits `skylark:themechange`; `app.js` re-renders charts and syncs the appearance studio UI on that event.
+- CSS vars are consumed by `app.css`; `theme.css` adds motion, responsive fixes, the appearance studio modal, command palette, service availability widgets and the WinUI/Fluent overrides (`html[data-ui="winui"]`).
+- Adding a new preset: add it to `PRESETS` in `theme.js` and `$presets` in `views/partials/appearance.php`.
+
+### Service availability (`Services/ServiceMonitor.php`)
+
+- `definitions()` returns internal services (`panel.database`, `panel.storage`, `panel.cron`) plus active BT nodes (`node.<id>`).
+- `run()` executes all checks (DB ping, writable storage dirs, scheduler heartbeat within 45 minutes, `Panel::make($server)->ping()`), writes `sky_service_checks`, prunes >14 days of history, updates `sky_jobs.service_check`, writes an audit log and fires webhook alerts when the failed set changes.
+- `latestState()` joins the latest row per service and adds `uptime($service, 24)` and `series($service, 24)` hourly buckets.
+- `publicSummary()` strips raw messages and powers `StatusController` (`/status` + `?format=json`); disable via setting `public_status_enabled`.
+- Cron task `service_check` is supported standalone and is included in `task=all` (`CronController`, `MonitorController`).
+
 ---
 
 ## 5. Extension Recipes
@@ -228,7 +246,7 @@ php -S 127.0.0.1:8123 -t <copy>/public <copy>/public/router.php
 php tests/http_smoke.php http://127.0.0.1:8123 <copy>/storage/data.sqlite
 ```
 
-The 1.1.0 QA report is in [QA-REPORT.md](QA-REPORT.md). Notes:
+The 1.2.0 QA report is in [QA-REPORT.md](QA-REPORT.md). Notes:
 - On Windows with a custom extension directory, run PHP with `-c .dev/php.ini` (local dev only).
 - HTTP tests need a **fresh** copy without `.env`, `storage/installed.lock` or `storage/data.sqlite` to exercise the installer.
 - Never run destructive tests against production data.

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/xiaobocm/skylark-host"><img src="https://img.shields.io/badge/repository-GitHub-181717?style=flat-square&logo=github" alt="GitHub"></a>
-  <img src="https://img.shields.io/badge/version-1.1.0-6d7cff?style=flat-square" alt="Version 1.1.0">
+  <img src="https://img.shields.io/badge/version-1.2.0-6d7cff?style=flat-square" alt="Version 1.2.0">
   <img src="https://img.shields.io/badge/edition-Community%20%C2%B7%20Permanently%20Free-16a34a?style=flat-square" alt="Community Edition">
   <img src="https://img.shields.io/badge/license-MIT-0ea5e9?style=flat-square" alt="MIT License">
   <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.1+">
@@ -36,20 +36,20 @@
 | 🚀 **Ciclo de vida completo del hosting** | Alta (sitio + FTP + base de datos), suspender / reanudar / renovar / eliminar / restablecer contraseña |
 | 📊 **Monitorización de recursos** | Web / base de datos / tráfico, suspensión automática al exceder cuota, reanudación automática, control de vencimiento y reinicio mensual |
 | 🔗 **API MNBT 1:1 compatible** | Los módulos existentes de MoFang Billing / ProKVM / SWAPIDC funcionan sin cambios |
-| 🎨 **Material Design 3** | Temas claro y oscuro, panel de administración y área de cliente modernos |
+| 🎨 **Doble UI — MD3 y WinUI** | Cambia entre Material Design 3 y WinUI / Fluent; claro / oscuro / sistema, 9 acentos predefinidos o color personalizado, animaciones y diseño responsive |
+| 📈 **Monitor de disponibilidad** | Base de datos / almacenamiento / planificador + todos los nodos BT con latencia, disponibilidad 24h, historial de incidentes, alertas webhook y página pública (`/status`) |
 | 🗄️ **Doble motor de base de datos** | MySQL 5.5+ / MariaDB 10.4+ o SQLite; el instalador crea la base y verifica la conexión |
 | 🔐 **Seguridad integrada** | CSRF en todos los formularios, bcrypt + AES-256-GCM, límite de intentos, autenticación API + lista blanca IP, auditoría |
 | 🛠️ **Comprobador de actualizaciones** | Consulta GitHub, muestra el changelog y un chequeo de salud y seguridad |
 | 🧩 **Cero dependencias** | Micro-kernel propio; no requiere Composer |
 
-### Novedades de v1.1.0 (2027-01-01)
+### Novedades de v1.2.0 (2027-01-01)
 
-- Rebranding completo a **SkyLark** y edición **Community · Gratis para siempre**.
-- Nueva página **About & Updates** (`/admin/update`): comprobación de actualizaciones en GitHub, changelog y diagnóstico de salud/seguridad.
-- Migración automática para instalaciones existentes. Idioma predeterminado: inglés (se mantiene el paquete chino).
-- Endurecimiento de seguridad: instalador, sesiones, validación de pertenencia en FTP / base de datos / archivos, validación de entradas.
-- README multilingüe reescrito, guía de integración API y guía de desarrollo.
-- Correcciones: redirección del instalador, clave API perdida al editar un nodo, fallos del panel ignorados, marcador de tráfico, etc.
+- **Estudio de apariencia**: cambia entre **Material Design 3** y **WinUI / Fluent**, modo claro / oscuro / sistema, 9 acentos predefinidos o cualquier color; valores por defecto en Ajustes.
+- **Monitor de disponibilidad** (`/admin/services`): base de datos, almacenamiento, planificador y nodos BT con latencia, disponibilidad 24h, historial de incidentes y alertas webhook.
+- **Página pública de estado** (`/status` + JSON) y **paleta de comandos** (`Ctrl/⌘ + K`).
+- Mejoras responsive y de animaciones; tarea cron `service_check` incluida en `task=all`.
+- Correcciones: desbordamiento móvil y truncado del usuario en la barra lateral.
 
 Consulta [CHANGELOG.md](CHANGELOG.md) para el detalle completo.
 

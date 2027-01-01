@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/xiaobocm/skylark-host"><img src="https://img.shields.io/badge/repository-GitHub-181717?style=flat-square&logo=github" alt="GitHub"></a>
-  <img src="https://img.shields.io/badge/version-1.1.0-6d7cff?style=flat-square" alt="Version 1.1.0">
+  <img src="https://img.shields.io/badge/version-1.2.0-6d7cff?style=flat-square" alt="Version 1.2.0">
   <img src="https://img.shields.io/badge/edition-Community%20%C2%B7%20Permanently%20Free-16a34a?style=flat-square" alt="社区版 · 永久免费">
   <img src="https://img.shields.io/badge/license-MIT-0ea5e9?style=flat-square" alt="MIT License">
   <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.1+">
@@ -36,21 +36,25 @@
 | 🚀 **主机全生命周期** | 开通（站点 + FTP + 数据库）、暂停 / 恢复 / 续费 / 删除 / 重置密码 |
 | 📊 **资源监控** | 网页 / 数据库 / 流量定时统计，超限自动暂停、恢复自动解停、到期检查、月度流量清零 |
 | 🔗 **MNBT 接口 1:1 兼容** | 魔方财务、ProKVM、SWAPIDC 现有插件零改动直连 |
-| 🎨 **Material Design 3** | 色彩角色体系、浮动标签输入框、浅色 / 深色主题、ripple 动效 |
+| 🎨 **双界面样式 — MD3 & WinUI** | 运行时可切换 Material Design 3 与 WinUI / Fluent（Windows 11 风格）；浅色 / 深色 / 跟随系统、9 种预设色与任意自定义强调色、丰富动效与响应式适配 |
+| 📈 **服务可用监测** | 数据库 / 存储 / 计划任务 + 全部宝塔节点检测，延迟、24h 可用率、小时状态条、故障时间线、Webhook 告警与公开状态页（`/status`） |
+| ⌨️ **命令面板** | `Ctrl / ⌘ + K` 快速跳转任意页面与操作 |
 | 🗄️ **双数据库驱动** | MySQL 5.5+ / MariaDB 10.4+ 与 SQLite 二选一，安装向导自动建库与预检 |
 | 🔐 **安全内置** | CSRF 全覆盖 · bcrypt + AES-256-GCM · 登录限流 · API 鉴权 + IP 白名单 · 全量审计 |
 | 🛠️ **自助检查更新** | 后台一键检查 GitHub 版本、系统健康与安全检查、面板内查看更新日志 |
 | 🌍 **全球语言支持** | 默认英文 + 简体中文界面，多语言 README，中英文 API / 开发文档 |
 | 🧩 **零依赖** | 自研微内核（Router / DB / View / Auth / CSRF / Crypto），无需 Composer |
 
-### v1.1.0（2027-01-01）更新内容
+### v1.2.0（2027-01-01）更新内容
 
-- 全站品牌统一为 **SkyLark**，明确 **社区版 · 永久免费** 定位。
-- 新增「关于与更新」页面（`/admin/update`）：GitHub 检查更新、更新日志、系统健康与安全检查。
-- 老版本自动升级迁移；默认语言改为英文（仍保留中文语言包）。
-- 全面安全加固：安装向导、会话、FTP / 数据库 / 文件越权防护、输入校验、宝塔 HTTPS 校验选项。
-- 重写多语言 README，新增完整 API 对接文档与开发文档。
-- 修复：未安装跳转、编辑节点丢失 API 密钥、宝塔操作失败被忽略、流量周期标记、设置页嵌套表单等问题。
+- **外观工作室**：一键切换 **Material Design 3** 与 **WinUI / Fluent** 界面风格，浅色 / 深色 / 跟随系统，9 种预设与自定义强调色；后台可设置默认风格与默认强调色。
+- **服务可用监测**（`/admin/services`）：检测数据库、存储目录、计划任务心跳与全部宝塔节点，展示延迟、24h 可用率、小时状态条、7 天异常时间线与 Webhook 告警。
+- **公开服务状态页**（`/status` 与 `?format=json`）：带动画、自动刷新，可在设置中开关。
+- **命令面板**：`Ctrl / ⌘ + K` 快捷跳转。
+- 响应式适配与动效升级（支持 `prefers-reduced-motion`）；新增 `service_check` 计划任务并自动包含在 `task=all`。
+- 修复：侧边栏用户名截断、移动端横向溢出等问题。
+
+v1.1.0 回顾：全站品牌统一为 SkyLark、社区版永久免费、关于与更新页面、安全加固、多语言文档与测试套件。
 
 完整内容见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -186,7 +190,7 @@ BT_SSL_VERIFY=false    # 是否校验宝塔面板 HTTPS 证书
 - [CHANGELOG.md](CHANGELOG.md) — 版本更新日志
 - [docs/API.zh-CN.md](docs/API.zh-CN.md) — API 对接文档
 - [docs/DEVELOPMENT.zh-CN.md](docs/DEVELOPMENT.zh-CN.md) — 开发文档
-- [docs/QA-REPORT.md](docs/QA-REPORT.md) — 1.1.0 自检与测试报告
+- [docs/QA-REPORT.md](docs/QA-REPORT.md) — 1.2.0 自检与测试报告
 
 ---
 

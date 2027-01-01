@@ -50,6 +50,42 @@ $cronUrl = app_url() . '/cron.php?token=' . e($settings['cron_token'] ?? '');
                             <label class="label" for="panel_announcement">客户面板公告</label>
                             <textarea class="textarea" id="panel_announcement" name="panel_announcement" rows="4" placeholder="显示在客户控制台顶部，支持纯文本"><?= e($settings['panel_announcement'] ?? '') ?></textarea>
                         </div>
+                        <div class="form-field">
+                            <label class="label" for="default_ui">默认界面风格</label>
+                            <select class="select" id="default_ui" name="default_ui">
+                                <option value="md3" <?= ($settings['default_ui'] ?? 'md3') !== 'winui' ? 'selected' : '' ?>>Material Design 3（圆润 · 灵动）</option>
+                                <option value="winui" <?= ($settings['default_ui'] ?? '') === 'winui' ? 'selected' : '' ?>>WinUI / Fluent（清爽 · 亚克力）</option>
+                            </select>
+                            <div class="field-hint">用户仍可在右上角调色板中自由切换，本地选择会优先生效。</div>
+                        </div>
+                        <div class="form-field">
+                            <label class="label" for="default_accent">默认主题强调色</label>
+                            <div class="flex items-center gap-8">
+                                <input type="color" id="default_accent" name="default_accent" value="<?= e($settings['default_accent'] ?? '#6750A4') ?>" style="width:52px;height:40px;border:0;background:transparent;cursor:pointer;">
+                                <input class="input" type="text" id="default_accent_text" value="<?= e($settings['default_accent'] ?? '#6750A4') ?>" readonly style="min-height:40px;padding:0 12px;flex:1;">
+                            </div>
+                            <div class="field-hint">预设色与自定义颜色均支持，可在右上角实时预览。</div>
+                        </div>
+                        <div class="form-field">
+                            <label class="switch">
+                                <input type="checkbox" name="public_status_enabled" value="1" <?= setting_bool('public_status_enabled', true) ? 'checked' : '' ?>>
+                                <span class="switch-track"></span>
+                                <span>启用公开服务状态页（/status）</span>
+                            </label>
+                            <div class="field-hint" style="margin-left:48px;">仅展示服务可用状态与 24h 可用率，不暴露节点地址等敏感信息。</div>
+                        </div>
+                        <div class="form-field">
+                            <label class="switch">
+                                <input type="checkbox" name="alert_webhook_enabled" value="1" <?= setting_bool('alert_webhook_enabled', false) ? 'checked' : '' ?>>
+                                <span class="switch-track"></span>
+                                <span>服务异常时推送 Webhook 告警</span>
+                            </label>
+                            <div class="field-hint" style="margin-left:48px;">仅在异常服务集合变化时推送一次，适合接入钉钉 / 飞书 / 企业微信机器人或自建网关。</div>
+                        </div>
+                        <div class="form-field full">
+                            <label class="label" for="alert_webhook_url">告警 Webhook 地址（POST JSON）</label>
+                            <input class="input" type="url" id="alert_webhook_url" name="alert_webhook_url" value="<?= e($settings['alert_webhook_url'] ?? '') ?>" placeholder="https://example.com/webhook">
+                        </div>
                     </div>
                 </div>
                 <div class="panel-foot"><button class="btn btn-primary" type="submit"><?= icon('check', 16) ?> 保存设置</button></div>
@@ -224,6 +260,7 @@ $cronUrl = app_url() . '/cron.php?token=' . e($settings['cron_token'] ?? '');
                     <div class="detail-item"><div class="label-text">数据库</div><div class="value"><?= e(strtoupper(\App\Core\Database::driver())) ?></div></div>
                     <div class="detail-item"><div class="label-text">时区</div><div class="value"><?= e(date_default_timezone_get()) ?></div></div>
                     <div class="detail-item"><div class="label-text">服务器时间</div><div class="value"><?= e(now()) ?></div></div>
+                    <div class="detail-item"><div class="label-text">服务状态页</div><div class="value"><a href="<?= e(app_url()) ?>/status" target="_blank" rel="noopener">/status</a></div></div>
                     <div class="detail-item" style="border-bottom:0;"><div class="label-text">检查更新</div><div class="value"><a href="<?= url('/admin/update') ?>"><?= \App\Core\App::REPOSITORY ?></a></div></div>
                 </div>
             </div>

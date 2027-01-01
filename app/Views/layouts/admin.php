@@ -8,19 +8,22 @@ $breadcrumbs = $breadcrumbs ?? [];
 $pageActions = $pageActions ?? '';
 $activeNav = $activeNav ?? '';
 $admin = auth_admin();
+$uiDefault = setting('default_ui', 'md3') === 'winui' ? 'winui' : 'md3';
+$accentDefault = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) setting('default_accent', '#6750A4')) ? strtoupper((string) setting('default_accent', '#6750A4')) : '#6750A4';
+$themeDefault = setting('default_theme', 'light') === 'dark' ? 'dark' : 'light';
 ?>
 <!DOCTYPE html>
-<html lang="<?= e(lang_locale()) ?>" data-theme="<?= e(setting('default_theme', 'light')) ?>">
+<html lang="<?= e(lang_locale()) ?>" data-theme="<?= e($themeDefault) ?>" data-ui="<?= e($uiDefault) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title><?= e($pageTitle) ?><?= $pageTitle !== '' ? ' · ' : '' ?><?= e($siteName ?? setting('site_name', t('brand.name'))) ?> · <?= t('auth.panel.admin') ?></title>
     <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
+    <script>window.SKYLARK_DEFAULTS = { ui: '<?= e($uiDefault) ?>', accent: '<?= e($accentDefault) ?>', theme: '<?= e($themeDefault) ?>' };</script>
+    <script src="<?= asset('js/theme.js') ?>"></script>
     <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
-    <script>
-        try { const q = new URLSearchParams(location.search).get('theme'); if (q === 'dark' || q === 'light') { document.documentElement.dataset.theme = q; } else { const t = localStorage.getItem('skylark-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } } catch (e) {}
-    </script>
+    <link rel="stylesheet" href="<?= asset('css/theme.css') ?>">
 </head>
 <body>
 <?php \App\Core\View::partial('partials/flash'); ?>
@@ -58,6 +61,7 @@ $admin = auth_admin();
     </div>
 </div>
 <div class="sidebar-overlay"></div>
+<?php \App\Core\View::partial('partials/appearance'); ?>
 <?php \App\Core\View::partial('partials/confirm'); ?>
 <script>
     window.SKYLARK = { base: '<?= e(App::basePath()) ?>', csrf: '<?= e(\App\Core\Csrf::token()) ?>' };

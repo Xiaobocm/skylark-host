@@ -5,6 +5,7 @@ $labels = [
     'usage_traffic' => ['流量统计', '解析访问日志并累计当月流量', 'activity'],
     'traffic_reset' => ['流量清零', '每月 1 日执行，重置本月流量统计', 'refresh'],
     'expiry_check' => ['到期检查', '暂停已过期主机', 'calendar'],
+    'service_check' => ['服务可用检测', '检测数据库、存储、计划任务与宝塔节点', 'wifi'],
 ];
 $jobMap = [];
 foreach ($jobs as $job) {

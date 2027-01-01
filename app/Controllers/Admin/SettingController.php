@@ -31,6 +31,15 @@ final class SettingController
     public function saveGeneral(Request $request): void
     {
         Csrf::require();
+        $accent = trim((string) $request->input('default_accent', '#6750A4'));
+        if (!preg_match('/^#[0-9A-Fa-f]{6}$/', $accent)) {
+            $accent = '#6750A4';
+        }
+        $webhookUrl = trim((string) $request->input('alert_webhook_url', ''));
+        if ($webhookUrl !== '' && !preg_match('#^https?://#i', $webhookUrl)) {
+            flash_message('error', '告警 Webhook 地址必须以 http:// 或 https:// 开头');
+            Response::redirect('/admin/settings?tab=general');
+        }
         Settings::setMany([
             'site_name' => mb_substr(trim((string) $request->input('site_name', 'SkyLark')), 0, 64) ?: 'SkyLark',
             'site_tagline' => mb_substr(trim((string) $request->input('site_tagline', '')), 0, 191),
@@ -38,6 +47,11 @@ final class SettingController
             'support_contact' => mb_substr(trim((string) $request->input('support_contact', '')), 0, 128),
             'panel_announcement' => mb_substr(trim((string) $request->input('panel_announcement', '')), 0, 2000),
             'default_theme' => $request->input('default_theme') === 'dark' ? 'dark' : 'light',
+            'default_ui' => $request->input('default_ui') === 'winui' ? 'winui' : 'md3',
+            'default_accent' => strtoupper($accent),
+            'public_status_enabled' => $request->boolean('public_status_enabled') ? '1' : '0',
+            'alert_webhook_enabled' => $request->boolean('alert_webhook_enabled') ? '1' : '0',
+            'alert_webhook_url' => mb_substr($webhookUrl, 0, 255),
         ]);
         Audit::log('settings.general', '更新站点设置');
         flash_message('success', '站点设置已保存');

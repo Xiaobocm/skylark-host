@@ -93,7 +93,7 @@ $anonJar = newJar();
 // ---------- 1. Installer accessible & branding ----------
 $r = http('GET', $base . '/install.php', $anonJar);
 check($r['status'] === 200, 'GET install.php 200');
-check(str_contains($r['body'], 'SkyLark') && str_contains($r['body'], '1.1.0'), 'installer shows version 1.1.0');
+check(str_contains($r['body'], 'SkyLark') && str_contains($r['body'], '1.2.0'), 'installer shows version 1.2.0');
 $token = tokenFrom($r['body']);
 check($token !== '', 'installer csrf token');
 
@@ -121,8 +121,10 @@ check($r['headers'] !== '' && stripos($r['headers'], 'X-Content-Type-Options: no
 if ($dbPath !== '' && is_file($dbPath)) {
     $db = pdo($dbPath);
     check((int) $db->query("SELECT COUNT(*) FROM sky_admins WHERE username='admin'")->fetchColumn() === 1, 'admin created in DB');
-    check((string) $db->query("SELECT svalue FROM sky_settings WHERE skey='app_version'")->fetchColumn() === '1.1.0', 'app_version 1.1.0 in DB');
+    check((string) $db->query("SELECT svalue FROM sky_settings WHERE skey='app_version'")->fetchColumn() === '1.2.0', 'app_version 1.2.0 in DB');
     check((string) $db->query("SELECT svalue FROM sky_settings WHERE skey='edition'")->fetchColumn() === 'community', 'edition community in DB');
+    check((int) $db->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='sky_service_checks'")->fetchColumn() === 1, 'service checks table exists in DB');
+    check((string) $db->query("SELECT svalue FROM sky_settings WHERE skey='default_ui'")->fetchColumn() === 'md3', 'default_ui setting seeded');
     $sit = (string) $db->query("SELECT svalue FROM sky_settings WHERE skey='site_name'")->fetchColumn();
     check(stripos($sit, 'Sky') !== false && stripos($sit, 'Sky' . 'line') === false, 'site name branded SkyLark');
 } else {
@@ -138,8 +140,14 @@ $r = http('GET', $base . '/admin', $anonJar);
 check($r['status'] === 302 && str_contains($r['location'], '/login?role=admin'), 'admin requires login');
 
 $r = http('GET', $base . '/login?role=admin', $anonJar);
-check($r['status'] === 200 && str_contains($r['body'], 'Community Edition') && str_contains($r['body'], '1.1.0'), 'login page shows edition/version');
+check($r['status'] === 200 && str_contains($r['body'], 'Community Edition') && str_contains($r['body'], '1.2.0'), 'login page shows edition/version');
 check(str_contains($r['body'], '2027-01-01') && str_contains($r['body'], 'Xiaobocm') && str_contains($r['body'], 'github.com/xiaobocm/skylark-host'), 'login page shows maintenance date/team/repo');
+check(str_contains($r['body'], 'appearance-modal') && str_contains($r['body'], 'data-ui-choice="winui"'), 'login page exposes appearance studio');
+check(str_contains($r['body'], 'css/theme.css') && str_contains($r['body'], 'js/theme.js'), 'login page loads theme assets');
+foreach (['/assets/css/theme.css', '/assets/js/theme.js', '/assets/js/app.js'] as $assetPath) {
+    $ra = http('GET', $base . $assetPath, $anonJar);
+    check($ra['status'] === 200 && strlen($ra['body']) > 500, 'asset served: ' . $assetPath);
+}
 $token = tokenFrom($r['body']);
 $r = http('POST', $base . '/login', $anonJar, ['_token' => $token, 'role' => 'admin', 'username' => 'admin', 'password' => 'wrongpass']);
 check($r['status'] === 302 && str_contains($r['location'], '/login'), 'wrong admin password stays on login');
@@ -149,6 +157,8 @@ $r = http('POST', $base . '/login', $adminJar, ['_token' => $token, 'role' => 'a
 check($r['status'] === 302 && str_contains($r['location'], '/admin'), 'admin login redirects to admin');
 $r = http('GET', $base . '/admin', $adminJar);
 check($r['status'] === 200 && str_contains($r['body'], 'SkyLark'), 'admin dashboard 200');
+check(str_contains($r['body'], 'appearance-modal') && str_contains($r['body'], 'data-command-open'), 'admin shell has appearance studio & command palette');
+check(str_contains($r['body'], 'data-ui="md3"'), 'default UI style is MD3');
 
 // CSRF required on POST
 $r = http('POST', $base . '/admin/servers', $adminJar, ['name' => 'x']);
@@ -204,12 +214,14 @@ $hostingId = (int) ($m[1] ?? 0);
 $r = http('GET', $base . '/admin/hostings/' . $hostingId, $adminJar);
 check($r['status'] === 200 && str_contains($r['body'], 'apitest.example.com'), 'hosting detail 200');
 
-foreach (['/admin', '/admin/hostings', '/admin/clients', '/admin/plans', '/admin/servers', '/admin/settings', '/admin/settings?tab=api', '/admin/settings?tab=provisioning', '/admin/settings?tab=security', '/admin/integration', '/admin/logs', '/admin/monitor', '/admin/update'] as $path) {
+foreach (['/admin', '/admin/hostings', '/admin/clients', '/admin/plans', '/admin/servers', '/admin/settings', '/admin/settings?tab=api', '/admin/settings?tab=provisioning', '/admin/settings?tab=security', '/admin/integration', '/admin/logs', '/admin/monitor', '/admin/services', '/admin/update'] as $path) {
     $r = http('GET', $base . $path, $adminJar);
     check($r['status'] === 200, 'admin GET ' . $path . ' 200 (got ' . $r['status'] . ')');
 }
+$r = http('GET', $base . '/admin/monitor', $adminJar);
+check(str_contains($r['body'], '服务可用检测'), 'monitor page lists service_check task');
 $r = http('GET', $base . '/admin/update', $adminJar);
-check(str_contains($r['body'], '1.1.0') && str_contains($r['body'], '2027-01-01') && str_contains($r['body'], 'Xiaobocm'), 'update page shows metadata');
+check(str_contains($r['body'], '1.2.0') && str_contains($r['body'], '2027-01-01') && str_contains($r['body'], 'Xiaobocm'), 'update page shows metadata');
 check(str_contains($r['body'], 'CHANGELOG') || str_contains($r['body'], '1.1.0'), 'update page shows changelog');
 
 // invalid settings validation
@@ -318,6 +330,76 @@ check(str_contains($r2['body'], '邮箱格式不正确'), 'account invalid email
 $token = tokenFrom($r2['body']);
 $r = http('POST', $base . '/logout', $clientJar, ['_token' => $token]);
 check($r['status'] === 302 && str_contains($r['location'], '/login'), 'logout works');
+
+// ---------- 7b. Appearance settings & service status ----------
+$r = http('GET', $base . '/admin/settings?tab=general', $adminJar);
+check(str_contains($r['body'], 'name="default_ui"') && str_contains($r['body'], 'name="default_accent"'), 'settings page exposes UI style & accent');
+$token = tokenFrom($r['body']);
+$r = http('POST', $base . '/admin/settings/general', $adminJar, [
+    '_token' => $token, 'site_name' => 'SkyLark Test', 'site_tagline' => '', 'footer_text' => '',
+    'support_contact' => '', 'panel_announcement' => '', 'default_theme' => 'light',
+    'default_ui' => 'winui', 'default_accent' => '#0061A4', 'public_status_enabled' => '1',
+    'alert_webhook_enabled' => '0', 'alert_webhook_url' => '',
+]);
+check($r['status'] === 302, 'save appearance defaults');
+$r = http('GET', $base . '/admin', $adminJar);
+check(str_contains($r['body'], 'data-ui="winui"'), 'admin default UI follows saved setting');
+if ($db) {
+    check((string) $db->query("SELECT svalue FROM sky_settings WHERE skey='default_ui'")->fetchColumn() === 'winui', 'default_ui saved');
+    check((string) $db->query("SELECT svalue FROM sky_settings WHERE skey='default_accent'")->fetchColumn() === '#0061A4', 'default_accent saved');
+}
+// invalid accent falls back safely
+$r = http('GET', $base . '/admin/settings?tab=general', $adminJar);
+$token = tokenFrom($r['body']);
+http('POST', $base . '/admin/settings/general', $adminJar, [
+    '_token' => $token, 'site_name' => 'SkyLark Test', 'site_tagline' => '', 'footer_text' => '',
+    'support_contact' => '', 'panel_announcement' => '', 'default_theme' => 'light',
+    'default_ui' => 'weird', 'default_accent' => 'not-a-color', 'public_status_enabled' => '1',
+    'alert_webhook_enabled' => '0', 'alert_webhook_url' => '',
+]);
+if ($db) {
+    check((string) $db->query("SELECT svalue FROM sky_settings WHERE skey='default_ui'")->fetchColumn() === 'md3', 'invalid UI falls back to md3');
+    check((string) $db->query("SELECT svalue FROM sky_settings WHERE skey='default_accent'")->fetchColumn() === '#6750A4', 'invalid accent falls back to default');
+}
+
+// service availability check
+$r = http('GET', $base . '/admin/services', $adminJar);
+check($r['status'] === 200 && str_contains($r['body'], 'services/check'), 'services page shows check form');
+$token = tokenFrom($r['body']);
+$r = http('POST', $base . '/admin/services/check', $adminJar, ['_token' => $token]);
+check($r['status'] === 302, 'manual service check redirects');
+$r = http('GET', $base . '/admin/services', $adminJar);
+check($r['status'] === 200, 'services page 200 after check');
+if ($db) {
+    check((int) $db->query('SELECT COUNT(*) FROM sky_service_checks')->fetchColumn() >= 4, 'service check rows recorded');
+}
+$r = http('GET', $base . '/status', $anonJar);
+check($r['status'] === 200 && str_contains($r['body'], 'status-hero'), 'public status page 200');
+$r = http('GET', $base . '/status?format=json', $anonJar);
+$statusJson = json_decode($r['body'], true);
+check(is_array($statusJson) && ($statusJson['code'] ?? 0) === 200 && isset($statusJson['data']['services']), 'public status JSON endpoint');
+check(($statusJson['data']['overall'] ?? '') === 'operational', 'overall service status operational');
+$svcCount = count($statusJson['data']['services'] ?? []);
+check($svcCount === 4, 'public status lists 4 services (got ' . $svcCount . ')');
+// disabling public status returns 404
+$r = http('GET', $base . '/admin/settings?tab=general', $adminJar);
+$token = tokenFrom($r['body']);
+http('POST', $base . '/admin/settings/general', $adminJar, [
+    '_token' => $token, 'site_name' => 'SkyLark Test', 'site_tagline' => '', 'footer_text' => '',
+    'support_contact' => '', 'panel_announcement' => '', 'default_theme' => 'light',
+    'default_ui' => 'md3', 'default_accent' => '#6750A4', 'public_status_enabled' => '0',
+    'alert_webhook_enabled' => '0', 'alert_webhook_url' => '',
+]);
+$r = http('GET', $base . '/status', $anonJar);
+check($r['status'] === 404, 'disabled public status page returns 404');
+http('POST', $base . '/admin/settings/general', $adminJar, [
+    '_token' => $token, 'site_name' => 'SkyLark Test', 'site_tagline' => '', 'footer_text' => '',
+    'support_contact' => '', 'panel_announcement' => '', 'default_theme' => 'light',
+    'default_ui' => 'md3', 'default_accent' => '#6750A4', 'public_status_enabled' => '1',
+    'alert_webhook_enabled' => '0', 'alert_webhook_url' => '',
+]);
+$r = http('GET', $base . '/cron.php?token=crontoken12345&task=service_check', $anonJar);
+check($r['status'] === 200 && str_contains($r['body'], 'services'), 'cron service_check task works');
 
 // ---------- 8. Admin update check button ----------
 $r = http('GET', $base . '/admin/update', $adminJar);

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/xiaobocm/skylark-host"><img src="https://img.shields.io/badge/repository-GitHub-181717?style=flat-square&logo=github" alt="GitHub"></a>
-  <img src="https://img.shields.io/badge/version-1.1.0-6d7cff?style=flat-square" alt="Version 1.1.0">
+  <img src="https://img.shields.io/badge/version-1.2.0-6d7cff?style=flat-square" alt="Version 1.2.0">
   <img src="https://img.shields.io/badge/edition-Community%20%C2%B7%20Permanently%20Free-16a34a?style=flat-square" alt="Community Edition">
   <img src="https://img.shields.io/badge/license-MIT-0ea5e9?style=flat-square" alt="MIT License">
   <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.1+">
@@ -36,20 +36,20 @@
 | 🚀 **ホスティングのライフサイクル管理** | 作成（サイト + FTP + DB）、停止 / 再開 / 更新 / 削除 / パスワード再設定 |
 | 📊 **リソース監視** | Web / DB / トラフィックの定期計測、上限超過で自動停止、復旧で自動再開、期限切れ検査、月次リセット |
 | 🔗 **MNBT API 1:1 互換** | 既存の MoFang Billing / ProKVM / SWAPIDC プラグインをそのまま利用可能 |
-| 🎨 **Material Design 3** | ライト / ダークテーマ、モダンな管理画面とクライアントエリア |
+| 🎨 **MD3 / WinUI デュアル UI** | Material Design 3 と WinUI / Fluent を切替可能。ライト / ダーク / システム、9 色プリセット + カスタムアクセント、豊富なアニメーションとレスポンシブ対応 |
+| 📈 **サービス可用性監視** | DB / ストレージ / スケジューラ + 全 BT ノードを監視。レイテンシ、24h 稼働率、インシデント履歴、Webhook 通知、公開ステータスページ（`/status`） |
 | 🗄️ **デュアルデータベース** | MySQL 5.5+ / MariaDB 10.4+ または SQLite。インストーラーが自動作成・接続確認 |
 | 🔐 **セキュリティ標準搭載** | 全フォーム CSRF、bcrypt + AES-256-GCM、ログイン制限、API 認証 + IP ホワイトリスト、監査ログ |
 | 🛠️ **更新チェッカー** | GitHub の最新バージョン確認、変更履歴表示、ヘルス＆セキュリティチェック |
 | 🧩 **ゼロ依存** | 独自マイクロカーネル。Composer 不要 |
 
-### v1.1.0（2027-01-01）の変更点
+### v1.2.0（2027-01-01）の変更点
 
-- 全画面を **SkyLark** ブランドに統一し、**Community Edition・永久無料** を明記。
-- 「About & Updates」ページ（`/admin/update`）を追加：GitHub 更新確認、チェンジログ、ヘルスチェック。
-- 既存環境向けの自動マイグレーションを追加。デフォルト言語を英語に変更（中国語パックは維持）。
-- セキュリティ強化：インストーラー、セッション、FTP / DB / ファイルの権限検証、入力バリデーション。
-- README を多言語で刷新し、API 連携ガイドと開発者ガイドを追加。
-- 不具合修正：インストーラーリダイレクト、ノード編集時の API キー消失、パネル操作失敗の無視など。
+- **アピアランススタジオ**：**Material Design 3** と **WinUI / Fluent** を切替、ライト / ダーク / システム、プリセット 9 色 + カスタムアクセント。管理画面でデフォルトを設定可能。
+- **サービス可用性監視**（`/admin/services`）：DB・ストレージ・スケジューラ・全 BT ノードをチェックし、レイテンシ、24h 稼働率、インシデント履歴、Webhook 通知を表示。
+- **公開ステータスページ**（`/status` + JSON）と **コマンドパレット**（`Ctrl/⌘ + K`）。
+- レスポンシブ / モーション改善、`service_check` クロンタスク追加（`task=all` に含む）。
+- 修正：サイドバーのユーザー名折返し、モバイルの横スクロール。
 
 詳しくは [CHANGELOG.md](CHANGELOG.md) をご覧ください。
 

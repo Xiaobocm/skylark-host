@@ -15,7 +15,10 @@ $contact = setting('support_contact', '');
                         <span class="auth-brand-sub">CLOUD HOSTING PANEL</span>
                     </span>
                 </div>
-                <?php \App\Core\View::partial('partials/lang-switch'); ?>
+                <div class="flex items-center gap-8">
+                    <button type="button" class="icon-btn" data-modal-open="#appearance-modal" aria-label="<?= t('appearance.title') ?>" title="<?= t('appearance.title') ?>" style="color:rgba(255,255,255,.82);"><?= icon('palette', 18) ?></button>
+                    <?php \App\Core\View::partial('partials/lang-switch'); ?>
+                </div>
             </div>
 
             <div class="auth-headline">
@@ -53,6 +56,7 @@ $contact = setting('support_contact', '');
                 <?= t('brand.release_date', ['date' => \App\Core\App::RELEASE_DATE]) ?> · <?= t('brand.team', ['team' => \App\Core\App::TEAM]) ?><br>
                 <?= t('brand.upgrade', ['version' => \App\Core\App::VERSION]) ?><br>
                 <a href="<?= e(\App\Core\App::REPOSITORY) ?>" target="_blank" rel="noopener"><?= t('brand.repo') ?></a>
+                · <a href="<?= url('/status') ?>" target="_blank" rel="noopener"><?= t('brand.status') ?></a>
             </div>
         </div>
 
@@ -105,3 +109,4 @@ $contact = setting('support_contact', '');
         </div>
     </div>
 </div>
+<?php \App\Core\View::partial('partials/appearance'); ?>

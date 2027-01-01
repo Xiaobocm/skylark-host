@@ -9,9 +9,11 @@ use App\Controllers\Admin\LogController as AdminLogController;
 use App\Controllers\Admin\MonitorController;
 use App\Controllers\Admin\PlanController;
 use App\Controllers\Admin\ServerController;
+use App\Controllers\Admin\ServiceController;
 use App\Controllers\Admin\SettingController;
 use App\Controllers\Admin\UpdateController;
 use App\Controllers\AuthController;
+use App\Controllers\StatusController;
 use App\Controllers\User\AccountController;
 use App\Controllers\User\DatabaseController;
 use App\Controllers\User\DomainController;
@@ -53,6 +55,7 @@ $router->get('/', static function (): void {
 $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->post('/logout', [AuthController::class, 'logout']);
+$router->get('/status', [StatusController::class, 'index']);
 
 /* ---------------------------------------------------------------- 管理后台 */
 $router->get('/admin', [DashboardController::class, 'index'], 'admin');
@@ -107,6 +110,8 @@ $router->get('/admin/logs', [AdminLogController::class, 'index'], 'admin');
 $router->get('/admin/integration', [IntegrationController::class, 'index'], 'admin');
 $router->get('/admin/monitor', [MonitorController::class, 'index'], 'admin');
 $router->post('/admin/monitor/run', [MonitorController::class, 'run'], 'admin');
+$router->get('/admin/services', [ServiceController::class, 'index'], 'admin');
+$router->post('/admin/services/check', [ServiceController::class, 'check'], 'admin');
 $router->get('/admin/update', [UpdateController::class, 'index'], 'admin');
 $router->post('/admin/update/check', [UpdateController::class, 'check'], 'admin');
 

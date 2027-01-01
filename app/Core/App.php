@@ -7,7 +7,7 @@ use Throwable;
 
 final class App
 {
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.2.0';
     public const CODENAME = 'SkyLark';
     public const EDITION = 'Community Edition';
     public const RELEASE_DATE = '2027-01-01';
@@ -54,6 +54,43 @@ final class App
             }
             if ((string) Settings::get('app_version', '') === self::VERSION) {
                 return;
+            }
+            if (!Database::tableExists('sky_service_checks')) {
+                if (Database::driver() === 'sqlite') {
+                    Database::pdo()->exec("CREATE TABLE IF NOT EXISTS `sky_service_checks` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT,
+                        `service` TEXT NOT NULL,
+                        `label` TEXT NOT NULL DEFAULT '',
+                        `ok` INTEGER NOT NULL DEFAULT 0,
+                        `latency_ms` INTEGER NOT NULL DEFAULT 0,
+                        `message` TEXT NOT NULL DEFAULT '',
+                        `checked_at` TEXT NOT NULL
+                    )");
+                } else {
+                    Database::pdo()->exec("CREATE TABLE IF NOT EXISTS `sky_service_checks` (
+                        `id` int unsigned NOT NULL AUTO_INCREMENT,
+                        `service` varchar(64) NOT NULL,
+                        `label` varchar(128) NOT NULL DEFAULT '',
+                        `ok` tinyint NOT NULL DEFAULT 0,
+                        `latency_ms` int NOT NULL DEFAULT 0,
+                        `message` varchar(255) NOT NULL DEFAULT '',
+                        `checked_at` datetime NOT NULL,
+                        PRIMARY KEY (`id`),
+                        KEY `idx_service_time` (`service`, `checked_at`),
+                        KEY `idx_service_checked` (`checked_at`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+                }
+            }
+            foreach ([
+                'default_ui' => 'md3',
+                'default_accent' => '#6750A4',
+                'public_status_enabled' => '1',
+                'alert_webhook_enabled' => '0',
+                'alert_webhook_url' => '',
+            ] as $key => $default) {
+                if (Settings::get($key) === null) {
+                    Settings::set($key, $default);
+                }
             }
             $updates = [
                 'app_version' => self::VERSION,

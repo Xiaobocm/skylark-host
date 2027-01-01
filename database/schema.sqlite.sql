@@ -171,6 +171,19 @@ CREATE TABLE IF NOT EXISTS `sky_login_attempts` (
   `created_at` TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS `sky_service_checks` (
+  `id` INTEGER PRIMARY KEY AUTOINCREMENT,
+  `service` TEXT NOT NULL,
+  `label` TEXT NOT NULL DEFAULT '',
+  `ok` INTEGER NOT NULL DEFAULT 0,
+  `latency_ms` INTEGER NOT NULL DEFAULT 0,
+  `message` TEXT NOT NULL DEFAULT '',
+  `checked_at` TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS `idx_service_time` ON `sky_service_checks` (`service`, `checked_at`);
+CREATE INDEX IF NOT EXISTS `idx_service_checked` ON `sky_service_checks` (`checked_at`);
+
 CREATE TABLE IF NOT EXISTS `sky_jobs` (
   `id` INTEGER PRIMARY KEY AUTOINCREMENT,
   `name` TEXT NOT NULL UNIQUE,
@@ -198,13 +211,21 @@ INSERT OR IGNORE INTO `sky_settings` (`skey`, `svalue`) VALUES
 ('default_theme', 'light'),
 ('provisioning_domain_suffix', ''),
 ('usage_last_run_at', ''),
+('default_ui', 'md3'),
+('default_accent', '#6750A4'),
+('public_status_enabled', '1'),
+('alert_webhook_enabled', '0'),
+('alert_webhook_url', ''),
+('service_last_check_at', ''),
+('service_last_alert_sig', ''),
 ('edition', 'community'),
-('app_version', '1.1.0'),
-('version', '1.1.0');
+('app_version', '1.2.0'),
+('version', '1.2.0');
 
 INSERT OR IGNORE INTO `sky_jobs` (`name`, `last_status`, `run_count`) VALUES
 ('usage_web', '', 0),
 ('usage_db', '', 0),
 ('usage_traffic', '', 0),
 ('traffic_reset', '', 0),
-('expiry_check', '', 0);
+('expiry_check', '', 0),
+('service_check', '', 0);

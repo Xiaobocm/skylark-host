@@ -19,6 +19,7 @@ use App\Models\Plan;
 use App\Models\Server;
 use App\Services\HostingService;
 use App\Services\ServiceException;
+use App\Services\ServiceMonitor;
 use App\Services\UpdateChecker;
 use App\Services\UsageMonitor;
 
@@ -67,19 +68,22 @@ foreach (preg_split('/;[\r\n]+/', $schema) as $statement) {
     Database::run($statement);
 }
 
-$tables = ['sky_settings', 'sky_admins', 'sky_clients', 'sky_servers', 'sky_plans', 'sky_hostings', 'sky_domains', 'sky_usage_snapshots', 'sky_audit_logs', 'sky_api_logs', 'sky_login_attempts', 'sky_jobs'];
+$tables = ['sky_settings', 'sky_admins', 'sky_clients', 'sky_servers', 'sky_plans', 'sky_hostings', 'sky_domains', 'sky_usage_snapshots', 'sky_audit_logs', 'sky_api_logs', 'sky_login_attempts', 'sky_jobs', 'sky_service_checks'];
 foreach ($tables as $table) {
     check(Database::tableExists($table), 'table exists: ' . $table);
 }
 
 // ---------- 元信息 / 品牌 ----------
-check(App::VERSION === '1.1.0', 'version is 1.1.0');
+check(App::VERSION === '1.2.0', 'version is 1.2.0');
 check(App::EDITION === 'Community Edition', 'edition metadata');
 check(App::RELEASE_DATE === '2027-01-01', 'release date metadata');
 check(App::TEAM === 'Xiaobocm', 'team metadata');
 check(str_contains(App::REPOSITORY, 'github.com/xiaobocm/skylark-host'), 'repository metadata');
-check(Settings::get('app_version') === '1.1.0', 'schema app_version seeded');
+check(Settings::get('app_version') === '1.2.0', 'schema app_version seeded');
 check(stripos((string) Settings::get('site_name'), 'SkyLark') !== false, 'default site_name uses SkyLark');
+check(Settings::get('default_ui') === 'md3', 'default UI setting seeded');
+check(Settings::get('default_accent') === '#6750A4', 'default accent setting seeded');
+check(Settings::get('public_status_enabled') === '1', 'public status setting seeded');
 $legacyBrand = 'Sky' . 'line';
 $legacyHits = [];
 $rootDir = dirname(__DIR__);
@@ -110,7 +114,8 @@ check($legacyHits === [], 'no legacy brand left in project files' . ($legacyHits
 Settings::setMany(['site_name' => 'Sky' . 'line 云主机', 'app_version' => '1.0.0', 'version' => '1.0.0']);
 App::migrate();
 check(str_contains((string) Settings::get('site_name'), 'SkyLark'), 'migration renames legacy brand');
-check(Settings::get('app_version') === '1.1.0', 'migration updates app_version');
+check(Settings::get('app_version') === '1.2.0', 'migration updates app_version');
+check(Database::tableExists('sky_service_checks'), 'migration keeps service check table');
 
 // ---------- Crypto ----------
 $enc = Crypto::encrypt('secret-password-123');
@@ -250,6 +255,37 @@ $result = UsageMonitor::run('usage_traffic');
 check(!empty($result['ok']), 'usage_traffic runs');
 $result = UsageMonitor::run('traffic_reset');
 check(!empty($result['ok']), 'traffic_reset runs');
+
+// ---------- 服务可用检测 ----------
+Settings::set('usage_last_run_at', now());
+$svc = ServiceMonitor::run();
+check(!empty($svc['ok']), 'service check succeeds for internal services + demo node');
+check(($svc['total'] ?? 0) === 4 && ($svc['failed'] ?? -1) === 0, 'service check covers 3 internal + 1 node');
+$state = ServiceMonitor::latestState();
+check($state['overall'] === 'operational', 'latest service state operational');
+check($state['counts']['up'] === 4 && $state['counts']['down'] === 0, 'service counts correct');
+$dbSvc = null;
+foreach ($state['services'] as $item) {
+    if ($item['service'] === 'panel.database') {
+        $dbSvc = $item;
+    }
+}
+check($dbSvc !== null && $dbSvc['uptime_24h']['percent'] === 100.0, 'service uptime percent computed');
+check($dbSvc !== null && count($dbSvc['series']) === 24, 'service 24h series has 24 buckets');
+$pub = ServiceMonitor::publicSummary();
+check(($pub['overall'] ?? '') === 'operational', 'public status summary operational');
+check(!array_key_exists('message', $pub['services'][0]), 'public summary hides raw messages');
+check(ServiceMonitor::publicEnabled() === true, 'public status enabled by default');
+Database::insert('sky_service_checks', [
+    'service' => 'panel.storage', 'label' => 'Storage', 'ok' => 0, 'latency_ms' => 0,
+    'message' => 'simulated failure', 'checked_at' => now(),
+]);
+$degraded = ServiceMonitor::latestState();
+check($degraded['overall'] === 'degraded' && $degraded['counts']['down'] === 1, 'service degradation detected');
+check(count(ServiceMonitor::incidents(20, 7)) >= 1, 'service incidents recorded');
+check(ServiceMonitor::uptime('panel.storage', 24)['total'] >= 2, 'uptime aggregates checks');
+ServiceMonitor::run();
+check(ServiceMonitor::latestState()['overall'] === 'operational', 'service check recovers state');
 
 // ---------- 更新检查解析 ----------
 check(UpdateChecker::parseVersion("1.2.3\n") === '1.2.3', 'parse version plain');

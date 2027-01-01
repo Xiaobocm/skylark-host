@@ -30,6 +30,7 @@ $groups = [
         'items' => [
             ['key' => 'servers', 'label' => t('nav.servers'), 'icon' => 'server', 'url' => '/admin/servers'],
             ['key' => 'monitor', 'label' => t('nav.monitor'), 'icon' => 'activity', 'url' => '/admin/monitor', 'badge' => $expiringCount > 0 ? $expiringCount : null],
+            ['key' => 'services', 'label' => t('nav.services'), 'icon' => 'wifi', 'url' => '/admin/services'],
         ],
     ],
     [

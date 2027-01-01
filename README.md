@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/xiaobocm/skylark-host"><img src="https://img.shields.io/badge/repository-GitHub-181717?style=flat-square&logo=github" alt="GitHub"></a>
-  <img src="https://img.shields.io/badge/version-1.1.0-6d7cff?style=flat-square" alt="Version 1.1.0">
+  <img src="https://img.shields.io/badge/version-1.2.0-6d7cff?style=flat-square" alt="Version 1.2.0">
   <img src="https://img.shields.io/badge/edition-Community%20%C2%B7%20Permanently%20Free-16a34a?style=flat-square" alt="Community Edition, permanently free">
   <img src="https://img.shields.io/badge/license-MIT-0ea5e9?style=flat-square" alt="MIT License">
   <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.1+">
@@ -36,23 +36,27 @@
 | 🚀 **Full hosting lifecycle** | Provision (site + FTP + database), suspend / resume / renew / terminate / reset password |
 | 📊 **Resource monitoring** | Web / database / traffic collection, auto-suspend on quota overflow, auto-resume, expiry check, monthly traffic reset |
 | 🔗 **MNBT API 1:1 compatible** | Existing MoFang Billing / ProKVM / SWAPIDC modules work without modification |
-| 🎨 **Material Design 3** | Color-role system, floating labels, light / dark themes, ripple feedback |
+| 🎨 **Dual UI — MD3 & WinUI / Fluent** | Switch between Material Design 3 and Windows 11 style WinUI at runtime; light / dark / system mode, 9 accent presets or any custom color, rich motion and responsive layouts |
+| 📈 **Service availability monitor** | Database / storage / scheduler + every BT node with latency, 24h uptime bars, incident history, webhook alerts and a public status page (`/status`) |
+| ⌨️ **Command palette** | Jump anywhere with `Ctrl / ⌘ + K`; quick access to appearance studio and key actions |
 | 🗄️ **Dual database drivers** | MySQL 5.5+ / MariaDB 10.4+ or SQLite; installer creates the database and verifies connectivity |
 | 🔐 **Security built in** | Full CSRF coverage, bcrypt + AES-256-GCM, login rate limiting, API auth + IP whitelist, complete audit log |
 | 🛠️ **Self-service updates** | Built-in update checker against GitHub, health & security checklist, in-panel release notes |
 | 🌍 **Global ready** | English (default) + 简体中文 UI, multilingual README and bilingual developer/API documentation |
 | 🧩 **Zero dependencies** | Self-contained micro-kernel (Router / DB / View / Auth / CSRF / Crypto); no Composer required |
 
-### What's new in 1.1.0 (2027-01-01)
+### What's new in 1.2.0 (2027-01-01)
 
-- Complete **SkyLark** rebrand and **Community Edition · Permanently Free** identity everywhere.
-- New **About & Updates** page (`/admin/update`): GitHub update check, changelog viewer, system health & security checklist.
-- Automatic upgrade migration for existing installations.
-- Security hardening across installer, sessions, FTP / database / file-manager ownership checks, input validation and HTTP client.
-- Rewritten multilingual README, full API integration guide and development guide.
-- Bug fixes: installer redirect, blank API key on node edit, panel failure handling, traffic period marker reset, settings form structure and more.
+- **Appearance studio**: switch between **Material Design 3** and **WinUI / Fluent** styles, light / dark / system mode, preset or custom accent colors — per device, with admin default settings.
+- **Service availability monitor** (`/admin/services`): database, storage, scheduler and BT node health with latency, 24h uptime, hourly bars, incident timeline and webhook alerts.
+- **Public status page** (`/status` + JSON API): animated, auto-refreshing status page that can be toggled in settings.
+- **Command palette** (`Ctrl/⌘ + K`) and responsive/motion improvements across desktop and mobile; motion respects `prefers-reduced-motion`.
+- New `service_check` cron task (included in `task=all`), schema migration for `sky_service_checks`, and new settings defaults.
+- Fixes: sidebar user text truncation and mobile horizontal overflow from chart/grid intrinsic widths.
 
-See [CHANGELOG.md](CHANGELOG.md) for the full release notes.
+Highlights from 1.1.0: full SkyLark rebrand, Community Edition permanently free, About & Updates page with GitHub update checker and health checklist, security hardening, multilingual README/docs and test suites.
+
+See [CHANGELOG.md](CHANGELOG.md) for full release notes.
 
 ---
 
@@ -123,6 +127,14 @@ Full parameter tables, response examples, error codes and signature details: **[
 
 ---
 
+## 🎨 Appearance & Service Status
+
+- Click the **palette** button in the topbar (or on the login page) to open the appearance studio: choose **MD3** or **WinUI / Fluent**, light / dark / system, presets or custom accent color.
+- Admin defaults live in **Settings → General** (`default_ui`, `default_accent`); per-device choices override them.
+- Open **Service Availability** (`/admin/services`) to run checks or configure the public **/status** page and webhook alerts (`task=service_check` runs via cron, also included in `task=all`).
+
+---
+
 ## 🗄️ Database Options
 
 ```dotenv
@@ -190,7 +202,7 @@ Updating manually: back up `.env` and `storage/`, replace application files with
 - [docs/API.zh-CN.md](docs/API.zh-CN.md) — API 对接文档（中文）
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — developer guide (English)
 - [docs/DEVELOPMENT.zh-CN.md](docs/DEVELOPMENT.zh-CN.md) — 开发文档（中文）
-- [docs/QA-REPORT.md](docs/QA-REPORT.md) — 1.1.0 self-check & test report
+- [docs/QA-REPORT.md](docs/QA-REPORT.md) — 1.2.0 self-check & test report
 
 ---
 

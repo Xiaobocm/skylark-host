@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers\Api;
 
 use App\Core\Settings;
+use App\Services\ServiceMonitor;
 use App\Services\UsageMonitor;
 
 final class CronController
@@ -18,14 +19,22 @@ final class CronController
             return;
         }
         $task = (string) ($_GET['task'] ?? 'all');
-        if (!in_array($task, ['all', 'usage_web', 'usage_db', 'usage_traffic', 'traffic_reset', 'expiry_check'], true)) {
+        if (!in_array($task, ['all', 'usage_web', 'usage_db', 'usage_traffic', 'traffic_reset', 'expiry_check', 'service_check'], true)) {
             http_response_code(400);
             echo 'unknown task';
             return;
         }
-        $result = UsageMonitor::run($task);
         header('Content-Type: text/plain; charset=utf-8');
-        echo $result['message'];
+        if ($task === 'service_check') {
+            echo ServiceMonitor::run()['message'];
+            return;
+        }
+        $result = UsageMonitor::run($task);
+        $message = $result['message'];
+        if ($task === 'all') {
+            $message .= "\n" . ServiceMonitor::run()['message'];
+        }
+        echo $message;
     }
 
     public function legacy(): void
@@ -43,6 +52,7 @@ final class CronController
             'fh' => 'usage_traffic',
             'fhq' => 'traffic_reset',
             'expiry' => 'expiry_check',
+            'status' => 'service_check',
             'all' => 'all',
         ];
         if ($gn === 'ywjkdel') {
@@ -53,8 +63,16 @@ final class CronController
             echo '该功能不存在！';
             return;
         }
-        $result = UsageMonitor::run($map[$gn]);
         header('Content-Type: text/plain; charset=utf-8');
-        echo $result['message'];
+        if ($map[$gn] === 'service_check') {
+            echo ServiceMonitor::run()['message'];
+            return;
+        }
+        $result = UsageMonitor::run($map[$gn]);
+        $message = $result['message'];
+        if ($map[$gn] === 'all') {
+            $message .= "\n" . ServiceMonitor::run()['message'];
+        }
+        echo $message;
     }
 }

@@ -6,10 +6,6 @@
 
     /* ------------------------------- Theme ------------------------------- */
     const root = document.documentElement;
-    const savedTheme = localStorage.getItem('skylark-theme');
-    if (savedTheme === 'dark' || savedTheme === 'light') {
-        root.setAttribute('data-theme', savedTheme);
-    }
     function updateThemeIcons() {
         const isDark = root.getAttribute('data-theme') === 'dark';
         $$('[data-theme-toggle]').forEach((btn) => {
@@ -18,15 +14,49 @@
         });
     }
     updateThemeIcons();
-    $$('[data-theme-toggle]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            root.setAttribute('data-theme', next);
-            localStorage.setItem('skylark-theme', next);
+    if (window.SkyTheme) {
+        document.addEventListener('skylark:themechange', () => {
             updateThemeIcons();
             renderCharts();
         });
-    });
+        $$('[data-theme-toggle]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const state = window.SkyTheme.getState();
+                window.SkyTheme.setMode(state.resolved === 'dark' ? 'light' : 'dark');
+            });
+        });
+        document.addEventListener('click', (event) => {
+            const uiChoice = event.target.closest('[data-ui-choice]');
+            if (uiChoice) {
+                window.SkyTheme.setUi(uiChoice.getAttribute('data-ui-choice'));
+                return;
+            }
+            const accentChoice = event.target.closest('[data-accent-choice]');
+            if (accentChoice) {
+                window.SkyTheme.setAccent(accentChoice.getAttribute('data-accent-choice'));
+                return;
+            }
+            const themeChoice = event.target.closest('[data-theme-choice]');
+            if (themeChoice) {
+                window.SkyTheme.setMode(themeChoice.getAttribute('data-theme-choice'));
+                return;
+            }
+            const resetBtn = event.target.closest('[data-appearance-reset]');
+            if (resetBtn) {
+                window.SkyTheme.reset();
+            }
+        });
+        document.addEventListener('input', (event) => {
+            const accentInput = event.target.closest('[data-accent-input]');
+            if (accentInput) window.SkyTheme.setAccent(accentInput.value);
+        });
+    }
+    // Sync server default accent picker display
+    const adminAccentInput = $('#default_accent');
+    const adminAccentText = $('#default_accent_text');
+    if (adminAccentInput && adminAccentText) {
+        adminAccentInput.addEventListener('input', () => { adminAccentText.value = adminAccentInput.value.toUpperCase(); });
+    }
 
     /* ------------------------------- Toasts ------------------------------ */
     function toast(message, type = 'info') {
@@ -349,8 +379,9 @@
         const ySteps = integerSteps(maxValue, steps);
         const id = 'chart-' + Math.random().toString(36).slice(2, 8);
         const isDark = root.getAttribute('data-theme') === 'dark';
-        const lineColor = isDark ? '#8fa0ff' : '#5b6cff';
-        const lineColor2 = isDark ? '#b794ff' : '#8b5cf6';
+        const css = getComputedStyle(root);
+        const lineColor = (css.getPropertyValue('--primary') || '').trim() || (isDark ? '#8fa0ff' : '#5b6cff');
+        const lineColor2 = (css.getPropertyValue('--tertiary') || '').trim() || (isDark ? '#b794ff' : '#8b5cf6');
         const gridColor = isDark ? 'rgba(255,255,255,.07)' : 'rgba(16,24,40,.07)';
         const labelColor = isDark ? '#8b98b1' : '#98a2b3';
         const axisText = isDark ? '#8b98b1' : '#667085';
@@ -542,6 +573,125 @@
         el.addEventListener('click', async () => {
             if (await copyText(el.getAttribute('data-click-copy'))) toast('已复制', 'success');
         });
+    });
+
+    /* ----------------------------- Command palette ------------------------ */
+    const palette = document.createElement('div');
+    palette.className = 'sky-palette';
+    palette.innerHTML = `
+        <div class="sky-palette-panel" role="dialog" aria-modal="true">
+            <div class="sky-palette-input">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="text" autocomplete="off" spellcheck="false">
+                <span class="sky-palette-hint"><kbd>↑↓</kbd><kbd>Enter</kbd><kbd>Esc</kbd></span>
+            </div>
+            <div class="sky-palette-list"></div>
+        </div>`;
+    document.body.appendChild(palette);
+    const paletteInput = palette.querySelector('input');
+    const paletteList = palette.querySelector('.sky-palette-list');
+    let paletteItems = [];
+    let paletteActive = 0;
+
+    function collectPaletteEntries() {
+        const entries = [];
+        const seen = new Set();
+        const push = (label, href, group, iconHtml) => {
+            if (!href || seen.has(href + '|' + label)) return;
+            seen.add(href + '|' + label);
+            entries.push({ label: label.trim(), href, group, icon: iconHtml || '' });
+        };
+        $$('.sidebar .nav-link').forEach((link) => {
+            const iconEl = link.querySelector('svg');
+            const label = link.querySelector('span')?.textContent || link.textContent || '';
+            const group = link.closest('.nav-group')?.querySelector('.nav-label')?.textContent || '';
+            push(label, link.getAttribute('href'), group, iconEl ? iconEl.outerHTML : '');
+        });
+        $$('.topbar a.btn, .page-actions a.btn, .sidebar-user').forEach((link) => {
+            const label = (link.textContent || '').trim();
+            if (label) push(label, link.getAttribute('href'), '快捷操作', '');
+        });
+        push('外观设置 / Appearance', '#appearance', '快捷操作', '');
+        return entries;
+    }
+    function renderPalette(query) {
+        const q = (query || '').trim().toLowerCase();
+        paletteItems = collectPaletteEntries().filter((item) => !q || item.label.toLowerCase().includes(q) || item.group.toLowerCase().includes(q));
+        paletteActive = 0;
+        if (!paletteItems.length) {
+            paletteList.innerHTML = '<div class="sky-palette-empty">没有匹配的页面</div>';
+            return;
+        }
+        let html = '';
+        let lastGroup = '';
+        paletteItems.forEach((item, index) => {
+            if (item.group !== lastGroup) {
+                lastGroup = item.group;
+                html += `<div class="sky-palette-group">${lastGroup.replace(/</g, '&lt;')}</div>`;
+            }
+            html += `<button type="button" class="sky-palette-item${index === 0 ? ' is-active' : ''}" data-palette-index="${index}">${item.icon}<span>${item.label.replace(/</g, '&lt;')}</span><span class="path">${item.href.replace(/</g, '&lt;')}</span></button>`;
+        });
+        paletteList.innerHTML = html;
+    }
+    function openPalette() {
+        if (!$('.app-shell')) return;
+        palette.classList.add('is-open');
+        paletteInput.value = '';
+        renderPalette('');
+        setTimeout(() => paletteInput.focus(), 40);
+        document.body.style.overflow = 'hidden';
+    }
+    function closePalette() {
+        palette.classList.remove('is-open');
+        if (!$('.modal.is-open')) document.body.style.overflow = '';
+    }
+    function setPaletteActive(next) {
+        if (!paletteItems.length) return;
+        paletteActive = (next + paletteItems.length) % paletteItems.length;
+        $$('.sky-palette-item', paletteList).forEach((el, index) => el.classList.toggle('is-active', index === paletteActive));
+        const active = paletteList.querySelector('.sky-palette-item.is-active');
+        if (active) active.scrollIntoView({ block: 'nearest' });
+    }
+    function activatePalette(index) {
+        const item = paletteItems[index];
+        if (!item) return;
+        if (item.href === '#appearance') {
+            closePalette();
+            const modal = $('#appearance-modal');
+            if (modal) openModal(modal);
+            return;
+        }
+        window.location.href = item.href;
+    }
+    document.addEventListener('click', (event) => {
+        if (event.target.closest('[data-command-open]')) {
+            event.preventDefault();
+            openPalette();
+            return;
+        }
+        const item = event.target.closest('[data-palette-index]');
+        if (item) {
+            activatePalette(parseInt(item.getAttribute('data-palette-index'), 10));
+            return;
+        }
+        if (event.target === palette) closePalette();
+    });
+    paletteInput.addEventListener('input', () => renderPalette(paletteInput.value));
+    paletteList.addEventListener('mousemove', (event) => {
+        const item = event.target.closest('[data-palette-index]');
+        if (item) setPaletteActive(parseInt(item.getAttribute('data-palette-index'), 10));
+    });
+    document.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && $('.app-shell')) {
+            event.preventDefault();
+            if (palette.classList.contains('is-open')) closePalette(); else openPalette();
+            return;
+        }
+        if (!palette.classList.contains('is-open')) return;
+        if (event.key === 'Escape') { event.preventDefault(); closePalette(); }
+        else if (event.key === 'ArrowDown') { event.preventDefault(); setPaletteActive(paletteActive + 1); }
+        else if (event.key === 'ArrowUp') { event.preventDefault(); setPaletteActive(paletteActive - 1); }
+        else if (event.key === 'Enter') { event.preventDefault(); activatePalette(paletteActive); }
     });
 
     /* --------------------------- Session check ---------------------------- */

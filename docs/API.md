@@ -1,6 +1,6 @@
 # SkyLark Host — API Integration Guide
 
-> Version 1.1.0 · Community Edition · Last maintained 2027-01-01 · Team Xiaobocm
+> Version 1.2.0 · Community Edition · Last maintained 2027-01-01 · Team Xiaobocm
 > Repository: <https://github.com/xiaobocm/skylark-host> · 中文版：[API.zh-CN.md](API.zh-CN.md)
 
 SkyLark Host exposes an MNBT V1.79-compatible API so existing billing panels (MoFang Billing, ProKVM, SWAPIDC, etc.) can manage hostings without changing their plugins.
@@ -251,11 +251,25 @@ These endpoints are for scheduled tasks (not the billing API).
 
 | Endpoint | Auth | Description |
 |---|---|---|
-| `GET /cron.php?token=<cron_token>&task=all` | Settings → API → Monitor Token | Run expiry check + usage web/db/traffic |
+| `GET /cron.php?token=<cron_token>&task=all` | Settings → API → Monitor Token | Run expiry check + usage web/db/traffic + service availability check |
 | `task=usage_web` / `usage_db` / `usage_traffic` | same | Individual usage collection |
 | `task=traffic_reset` | same | Reset current-month traffic counters |
 | `task=expiry_check` | same | Suspend expired hostings |
-| `GET /jk.php?my=<api_key>&gn=web\|sql\|fh\|fhq\|expiry\|all` | Global API key | Legacy MNBT monitoring compatibility |
+| `task=service_check` | same | Run service availability check (DB, storage, scheduler, BT nodes) |
+| `GET /jk.php?my=<api_key>&gn=web\|sql\|fh\|fhq\|expiry\|status\|all` | Global API key | Legacy MNBT monitoring compatibility |
+
+### Public status endpoint
+
+| Endpoint | Description |
+|---|---|
+| `GET /status` | Public status page (toggle in Settings → General; returns 404 when disabled) |
+| `GET /status?format=json` | JSON summary: overall state, per-service status, 24h uptime and hourly series |
+
+Example JSON shape:
+
+```json
+{"code":200,"msg":"OK","data":{"overall":"operational","counts":{"up":4,"down":0,"unknown":0,"total":4},"services":[{"service":"panel.database","label":"Database","kind":"internal","status":"up","latency_ms":1,"uptime_24h":100,"series":[{"label":"19:00","state":"up"}],"last_checked":"2027-01-01 19:35:07"}],"checked_at":"2027-01-01 19:35:07","site_name":"SkyLark Host","version":"1.2.0"}}
+```
 
 Recommended schedule: every 10 minutes in BT Panel cron:
 

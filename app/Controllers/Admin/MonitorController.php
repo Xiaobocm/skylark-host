@@ -9,6 +9,7 @@ use App\Core\Database;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\View;
+use App\Services\ServiceMonitor;
 use App\Services\UsageMonitor;
 
 final class MonitorController
@@ -34,13 +35,26 @@ final class MonitorController
     {
         Csrf::require();
         $task = (string) $request->input('task', 'all');
-        if (!in_array($task, ['all', 'usage_web', 'usage_db', 'usage_traffic', 'traffic_reset', 'expiry_check'], true)) {
+        if (!in_array($task, ['all', 'usage_web', 'usage_db', 'usage_traffic', 'traffic_reset', 'expiry_check', 'service_check'], true)) {
             flash_message('error', '未知任务');
             Response::redirect('/admin/monitor');
         }
+        if ($task === 'service_check') {
+            $serviceResult = ServiceMonitor::run();
+            Audit::log('monitor.run', '手动执行服务可用检测', ['message' => $serviceResult['message']]);
+            flash_message($serviceResult['ok'] ? 'success' : 'warning', $serviceResult['message']);
+            Response::redirect('/admin/services');
+        }
         $result = UsageMonitor::run($task);
-        Audit::log('monitor.run', '手动执行监控任务 ' . $task, ['message' => $result['message']]);
-        flash_message($result['ok'] ? 'success' : 'warning', $result['message']);
+        $message = $result['message'];
+        $ok = $result['ok'];
+        if ($task === 'all') {
+            $serviceResult = ServiceMonitor::run();
+            $message .= "\n" . $serviceResult['message'];
+            $ok = $ok && $serviceResult['ok'];
+        }
+        Audit::log('monitor.run', '手动执行监控任务 ' . $task, ['message' => $message]);
+        flash_message($ok ? 'success' : 'warning', $message);
         Response::redirect('/admin/monitor');
     }
 }

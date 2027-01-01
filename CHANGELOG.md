@@ -2,6 +2,31 @@
 
 All notable changes to **SkyLark Host** are documented in this file.
 
+## [1.2.0] - 2027-01-01
+
+**Community Edition · Permanently Free** · Developed by **Xiaobocm** · Repository: <https://github.com/xiaobocm/skylark-host>
+
+### Added
+- **Dual interface styles — Material Design 3 & WinUI / Fluent**: switchable from the topbar appearance studio or by admin default; WinUI adds Segoe UI typography, acrylic sidebar/topbar/panels, Fluent inputs, buttons and navigation indicators; MD3 adds expressive gradients, glow, depth and richer motion.
+- **Appearance studio** (palette button in topbar / login page): choose interface style (MD3 / WinUI), light / dark / system mode, 9 curated accent presets or any custom color; stored per device with server-side defaults in Settings → General. Supports URL preview params (`?ui=winui&theme=dark&accent=%230061A4`).
+- **Service availability monitor** (`/admin/services`): checks database, writable storage, scheduler heartbeat and every active BT node on demand or via cron (`service_check` task, included in `task=all`); records latency, 24h uptime, hourly availability bars and incident history (`sky_service_checks`).
+- **Public status page** (`/status`, `/status?format=json`): animated status page with overall state, per-service availability, 24h uptime and auto-refresh every 30s; can be disabled in settings.
+- **Webhook alerting**: POST JSON alerts when the failed service set changes (generic webhook suitable for chat bots / gateways).
+- **Command palette** (`Ctrl/⌘ + K`): quick navigation across admin and client pages.
+- **Responsive & motion pass**: mobile topbar compaction, flexible grid fixes, staggered page animations, ripple, hover/tap motion and reduced-motion support; verified with headless browser at desktop and 390px mobile.
+- **Settings defaults**: default UI style, default accent color, public status toggle, webhook settings and `service_check` job.
+
+### Changed
+- Version bumped to **1.2.0**; `VERSION`, schema defaults, installer, metadata and translations updated.
+- `App::migrate()` now also creates `sky_service_checks`, seeds new settings and the `service_check` job for existing installations.
+- Chart colors now follow the active accent color.
+- Login page exposes the appearance studio and links to the public status page.
+
+### Fixed
+- Sidebar user card text wrapping/truncation in narrow sidebars.
+- Mobile horizontal overflow caused by grid/flex items with intrinsic SVG chart width.
+- Topbar crowding on small screens (primary CTA, language switcher and user label compacted).
+
 ## [1.1.0] - 2027-01-01
 
 **Community Edition · Permanently Free** · Developed by **Xiaobocm** · Repository: <https://github.com/xiaobocm/skylark-host>

@@ -199,6 +199,19 @@ CREATE TABLE IF NOT EXISTS `sky_login_attempts` (
   KEY `idx_attempt_lookup` (`guard`, `username`, `ip`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `sky_service_checks` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `service` varchar(64) NOT NULL,
+  `label` varchar(128) NOT NULL DEFAULT '',
+  `ok` tinyint NOT NULL DEFAULT 0,
+  `latency_ms` int NOT NULL DEFAULT 0,
+  `message` varchar(255) NOT NULL DEFAULT '',
+  `checked_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_service_time` (`service`, `checked_at`),
+  KEY `idx_service_checked` (`checked_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `sky_jobs` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(64) NOT NULL,
@@ -228,9 +241,16 @@ INSERT INTO `sky_settings` (`skey`, `svalue`) VALUES
 ('default_theme', 'light'),
 ('provisioning_domain_suffix', ''),
 ('usage_last_run_at', ''),
+('default_ui', 'md3'),
+('default_accent', '#6750A4'),
+('public_status_enabled', '1'),
+('alert_webhook_enabled', '0'),
+('alert_webhook_url', ''),
+('service_last_check_at', ''),
+('service_last_alert_sig', ''),
 ('edition', 'community'),
-('app_version', '1.1.0'),
-('version', '1.1.0')
+('app_version', '1.2.0'),
+('version', '1.2.0')
 ON DUPLICATE KEY UPDATE `svalue` = VALUES(`svalue`);
 
 INSERT INTO `sky_jobs` (`name`, `last_status`, `run_count`) VALUES
@@ -238,5 +258,6 @@ INSERT INTO `sky_jobs` (`name`, `last_status`, `run_count`) VALUES
 ('usage_db', '', 0),
 ('usage_traffic', '', 0),
 ('traffic_reset', '', 0),
-('expiry_check', '', 0)
+('expiry_check', '', 0),
+('service_check', '', 0)
 ON DUPLICATE KEY UPDATE `name` = VALUES(`name`);

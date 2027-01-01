@@ -18,3 +18,4 @@ integrations/mnbt_bt_api_reference.php.txt
 public/dev-session.php
 storage/*.html
 storage/*.txt
+dist/
